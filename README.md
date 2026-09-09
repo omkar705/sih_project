@@ -1,8 +1,9 @@
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
-[![Status](https://img.shields.io/badge/Phase-0%20Foundation-blue.svg)](docs/architecture.md)
+[![Status](https://img.shields.io/badge/Phase-3%20Persistence%20Completed-brightgreen.svg)](docs/architecture.md)
 [![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
 [![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
+[![Tests](https://img.shields.io/badge/Tests-89%20Passed-success.svg)](#10-how-to-run-tests)
 [![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
 
 ---
@@ -52,34 +53,34 @@ The end-to-end data pipeline follows a sequential, verified flow:
 RAW OBSERVATIONS (CSV / JSON / XML)
       |
       v
-DATA VALIDATION & NORMALIZATION
+DATA VALIDATION & NORMALIZATION (Phase 2)
       |
       v
-POSTGRESQL STORAGE (Persistent Local Volume)
+POSTGRESQL PERSISTENCE (Phase 3 - 12 Authoritative Tables)
       |
       v
-CROSS-LAYER CORRELATION (Network-layer <-> Blockchain-layer)
+CROSS-LAYER CORRELATION (Network-layer <-> Blockchain-layer) [Phase 4]
       |
       v
-ENTITY & RELATIONSHIP GRAPH (NetworkX Analytics)
+ENTITY & RELATIONSHIP GRAPH (NetworkX Analytics) [Phase 5]
       |
       v
-TEMPORAL & BEHAVIORAL FEATURE ENGINEERING
+TEMPORAL & BEHAVIORAL FEATURE ENGINEERING [Phase 6]
       |
       v
-AI / ML ANOMALY DETECTION (Isolation Forest + Clustering)
+AI / ML ANOMALY DETECTION (Isolation Forest + Clustering) [Phase 6]
       |
       v
-EVIDENCE FUSION & INVESTIGATIVE PRIORITY
+EVIDENCE FUSION & INVESTIGATIVE PRIORITY [Phase 7]
       |
       v
-EXPLAINABLE LEADS & PROVENANCE DOSSIER
+EXPLAINABLE LEADS & PROVENANCE DOSSIER [Phase 7]
       |
       v
 FASTAPI REST BACKEND (Python 3.12)
       |
       v
-REACT INVESTIGATION CONSOLE (TypeScript + Tailwind CSS)
+REACT INVESTIGATION CONSOLE (TypeScript + Tailwind CSS) [Phase 8]
       |
       v
 HUMAN INVESTIGATOR REVIEW
@@ -87,18 +88,40 @@ HUMAN INVESTIGATOR REVIEW
 
 ---
 
-## 5. Current Phase 0 Scope
+## 5. Current Implementation Status (Phases 0 - 3 Completed)
 
-Phase 0 establishes the engineering foundation for the platform:
+### Phase 0: Engineering Foundation
 - [x] Isolated project architecture with zero port collisions.
 - [x] Authoritative Python 3.12 backend container with FastAPI.
-- [x] PostgreSQL 16 service with persistent Docker volume storage.
-- [x] React + TypeScript + Vite frontend console with Tailwind CSS.
+- [x] PostgreSQL 16 service with persistent Docker volume storage (port 5434).
+- [x] React + TypeScript + Vite frontend console with Tailwind CSS (port 3001).
 - [x] Environment variable configuration with safe `.env.example` template.
 - [x] Git safety rules preventing secret and dataset leaks.
 - [x] Structured health, liveness, and readiness diagnostics.
 - [x] Standardized error handling and credential-redacting logging.
-- [x] Automated test suite verifying configuration, API startup, and database error states.
+
+### Phase 1: Synthetic Dataset Engine
+- [x] Deterministic scenario-driven Bitcoin synthetic transaction generator (11 scenarios).
+- [x] Network observation telemetry generator with hop latency and relay simulation.
+- [x] Strict scientific isolation: ground-truth benchmark labels separated from analytical outputs.
+- [x] Cryptographic audit manifests for all generated datasets.
+
+### Phase 2: Ingestion & Data Quality Pipeline
+- [x] Format-agnostic ingestion supporting CSV, NDJSON, JSON arrays, and XML.
+- [x] Authoritative secure XML parsing with `defusedxml` (forbid DTD, entities, external references).
+- [x] Record-family-aware 4-tier validation matrix (Syntactic, Structural, Semantic, Cross-Record).
+- [x] Non-destructive forensic quarantine capturing error codes and raw malformed payloads.
+- [x] Two-layer provenance: deterministic record-derived provenance vs operational run manifests.
+
+### Phase 3: PostgreSQL Persistence Layer
+- [x] Exactly 12 authoritative application persistence tables (plus Alembic tracking).
+- [x] Declarative, bidirectional Alembic migration `001_phase3_schema`.
+- [x] Deterministic address `tx_count` invariant: $\max(\max_{s \in S(A)} s, |T(A)|)$.
+- [x] Content-Hash Decision Gate isolating material collisions in `evidence_conflicts` (no silent overwrites).
+- [x] Canonical JSON network observation fingerprinting with sorted field boundaries.
+- [x] Exact financial precision (`BIGINT` satoshis, `NUMERIC(16,8)` BTC, zero float).
+- [x] Forensic immutability with `ON DELETE RESTRICT` on quarantine and conflict records.
+- [x] Complete test suite passing: 89 passed tests in Docker Python 3.12 runtime.
 
 ---
 
@@ -206,17 +229,19 @@ docker compose down -v
 
 ## 10. How to Run Tests
 
-### Backend Test Suite (Pytest)
+### Authoritative Container Test Execution (Recommended)
+Run the full automated test suite (Phases 0 through 3) inside the authoritative Docker Python 3.12 environment:
+```bash
+docker exec sih-backend pytest tests/ -v
+# Output: 89 passed in ~18s
+```
+
+### Backend Test Suite (Direct Host)
 Run unit tests inside the backend directory:
 ```bash
 cd backend
 pip install -r requirements/test.txt
 pytest tests/ -v
-```
-
-Or execute tests inside the running backend container:
-```bash
-docker compose exec backend pytest tests/ -v
 ```
 
 ### Frontend Build & Type Check
@@ -269,15 +294,14 @@ To avoid conflicts with existing projects (such as DeepPrep on ports `3000`, `80
 
 ## 14. What Is Intentionally NOT Implemented Yet
 
-To preserve engineering rigor and adhere strictly to Phase 0 requirements, the following components are **intentionally not implemented**:
-- [ ] Synthetic Bitcoin transaction generator
-- [ ] Network observation telemetry generator
-- [ ] AI/ML anomaly detection models (Isolation Forest)
-- [ ] Entity clustering algorithms (DBSCAN / K-Means)
-- [ ] Graph analytics and NetworkX intelligence algorithms
-- [ ] Interactive Cytoscape.js link-analysis visualizer
-- [ ] Temporal transaction correlation engine
-- [ ] Automated risk/priority lead scoring
-- [ ] Final case management investigation UI
+To preserve engineering rigor and adhere strictly to Phase boundaries (Phases 0 through 3 are complete), the following components are **intentionally not implemented yet**:
+- [ ] Cross-layer correlation engine (Network IP/Port/Timing <-> Blockchain TXID/Outputs) [Phase 4]
+- [ ] Graph analytics and NetworkX intelligence algorithms (co-spend clustering, fan-out) [Phase 5]
+- [ ] AI/ML anomaly detection models (Isolation Forest) [Phase 6]
+- [ ] Entity clustering algorithms (DBSCAN / K-Means) [Phase 6]
+- [ ] Evidence fusion & investigative priority lead scoring [Phase 7]
+- [ ] Interactive Cytoscape.js link-analysis visualizer & investigation UI [Phase 8]
+- [ ] Full air-gap hardening and deployment audit [Phase 9]
 
-These modules will be implemented systematically across Phases 1 through 9.
+These modules will be implemented systematically across subsequent phases.
+

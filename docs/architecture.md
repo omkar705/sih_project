@@ -3,7 +3,7 @@
 **Platform Identity**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **SIH Problem Statement**: SIH 26146 — AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
 **Stakeholder**: National Technical Research Organisation (NTRO)  
-**Current Phase**: Phase 0 — Engineering Foundation  
+**Current Phase**: Phase 3 — PostgreSQL Persistence Layer (COMPLETED)  
 
 ---
 
@@ -135,7 +135,7 @@ Throughout all data models, analytical routines, and user interfaces, the platfo
 | **Phase 0** | **Engineering Foundation** | Project scaffolding, Docker Compose, Python 3.12, FastAPI, PostgreSQL persistence, non-conflicting ports (3001, 8001, 5434), health diagnostics, unit tests, documentation. | **COMPLETED** |
 | **Phase 1** | **Synthetic Dataset Generator** | Deterministic scenario-driven Bitcoin synthetic transaction generator (11 scenarios), isolated ground-truth benchmark labels, cryptographic audit manifest. | **COMPLETED** |
 | **Phase 2** | **Ingestion & Data Quality Pipeline** | Format-agnostic ingestion (CSV, JSON array, NDJSON, XML), authoritative safe XML parser (`defusedxml.ElementTree`), column alias mapping, record-family-aware 4-tier validation, non-destructive quarantine, two-layer provenance (deterministic record provenance vs operational manifest). | **COMPLETED** |
-| Phase 3 | Persistence & Storage | High-throughput PostgreSQL ingestion storage, SQLAlchemy models, and Alembic schema migrations. | Planned |
+| **Phase 3** | **Persistence & Storage** | Authoritative 12-table PostgreSQL schema, SQLAlchemy 2.0 models, reversible Alembic migration (`001_phase3_schema`), Content-Hash Decision Gate, deterministic address counting invariant, canonical JSON network fingerprinting, $M:N$ forensic provenance, `ON DELETE RESTRICT` retention. | **COMPLETED** |
 | Phase 4 | Cross-Layer Correlation | Time-windowed correlation between network observations (IP, port, timestamp) and blockchain events (TXID, inputs, outputs). | Planned |
 | Phase 5 | Graph Intelligence | NetworkX entity/transaction graph construction, degree distribution, centrality, flow analytics. | Planned |
 | Phase 6 | Feature Extraction & ML | Behavioral feature engineering, Isolation Forest anomaly detection, clustering. | Planned |
@@ -170,3 +170,34 @@ Throughout all data models, analytical routines, and user interfaces, the platfo
 
 ### D. Quarantine & Diagnostic Isolation
 Invalid records are never silently dropped or admitted to canonical storage. They are captured in `QuarantinedRecord` with standardized `ErrorCode`, category, reason, line number, and sanitized raw snippet, exportable to JSON.
+
+---
+
+## 6. Phase 3 — PostgreSQL Persistence Layer Specification
+
+### A. Authoritative 12-Table Schema
+The persistence layer serves as the immutable, forensic source of truth for all validated canonical evidence:
+
+1. `evidence_files`: Immutable file registry storing cryptographic SHA-256 digests and file metadata.
+2. `ingestion_runs`: Operational run audit tracking detected schema, duration, record counts, and status (`SUCCESS`, `PARTIAL_SUCCESS`, `FAILED`).
+3. `record_provenance`: Forensic bridge connecting persisted entities to exact source lines ($M:N$ cardinality).
+4. `blockchain_transactions`: Confirmed Bitcoin transactions with exact Satoshi balances.
+5. `transaction_inputs`: Spending inputs referencing parent transactions with `ON DELETE CASCADE`.
+6. `transaction_outputs`: Created UTXOs modeling script types authoritatively at the output level (`script_type`).
+7. `network_observations`: P2P network telemetry uniquely identified by cryptographic 5-tuple fingerprint.
+8. `blockchain_addresses`: Address catalog with deterministic temporal bounds (`first_seen`, `last_seen`).
+9. `address_transactions`: Distinct $(A, \text{txid})$ association junction enforcing idempotent transaction counting.
+10. `unified_observations`: Flat denormalized analytical records.
+11. `quarantined_records`: Forensic rejection repository protected by `ON DELETE RESTRICT`.
+12. `evidence_conflicts`: Non-destructive content conflict isolation repository.
+
+### B. Core Invariants & Guarantees
+- **Deterministic Address `tx_count` Invariant**:
+  $$\text{tx\_count}(A) = \max\left(\max_{s \in S(A)} s,\; |T(A)|\right)$$
+  Prevents count inflation upon repeated ingestion and additive corruption between snapshot and granular feeds.
+- **Content-Hash Decision Gate**: If an incoming record collides on natural key with conflicting canonical content, the existing record is **never silently overwritten**. The conflict is isolated in `evidence_conflicts`, dual provenance is retained, and run status is set to `PARTIAL_SUCCESS`.
+- **Exact Satoshi Precision**: All financial amounts are stored as exact integer Satoshis (`BIGINT`) alongside decimal BTC (`NUMERIC(16, 8)`). Zero IEEE 754 floating-point representation.
+- **Canonical Network Fingerprints**: SHA-256 over deterministic JSON representation (`dst_ip`, `dst_port`, `src_ip`, `src_port`, `timestamp`, `txid` with sorted keys). Empty/null TXIDs normalize identically, independent of arbitrary observation IDs.
+- **Forensic Retention (`ON DELETE RESTRICT`)**: `quarantined_records`, `evidence_conflicts`, and `record_provenance` restrict deletion of parent `ingestion_runs`.
+- **Zero Simulation Leakage**: Zero ground-truth columns (`scenario_id`, `behavioral_label`, `pattern_type`, `rationale`) exist in persistence tables.
+
