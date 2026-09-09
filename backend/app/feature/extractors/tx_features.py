@@ -93,6 +93,28 @@ def extract_tx_features(
         graph_out_degree = graph.out_degree(canonical_entity_id)
         graph_degree = graph_in_degree + graph_out_degree
 
+        # Retain graph node provenance
+        node_data = graph.nodes[canonical_entity_id]
+        for pid in node_data.get("provenance_ids", []):
+            if pid is not None:
+                supporting_prov_ids.add(int(pid))
+
+        # Retain graph edge provenance and correlation IDs
+        for u, v, k, data in graph.in_edges(canonical_entity_id, keys=True, data=True):
+            for pid in data.get("provenance_ids", []):
+                if pid is not None:
+                    supporting_prov_ids.add(int(pid))
+            cid = data.get("correlation_id")
+            if cid:
+                supporting_corr_ids.add(str(cid).strip())
+        for u, v, k, data in graph.out_edges(canonical_entity_id, keys=True, data=True):
+            for pid in data.get("provenance_ids", []):
+                if pid is not None:
+                    supporting_prov_ids.add(int(pid))
+            cid = data.get("correlation_id")
+            if cid:
+                supporting_corr_ids.add(str(cid).strip())
+
     # 4. Correlations (Phase 4)
     supporting_corr_ids: set[str] = set()
     for c in correlations:

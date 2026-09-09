@@ -101,16 +101,34 @@ def extract_ip_features(
         neighbors = set(graph.predecessors(canonical_entity_id)) | set(graph.successors(canonical_entity_id))
         neighbor_count = len(neighbors)
 
+        # Retain graph node provenance
+        node_data = graph.nodes[canonical_entity_id]
+        for pid in node_data.get("provenance_ids", []):
+            if pid is not None:
+                supporting_prov_ids.add(int(pid))
+
         if graph_degree > 0:
             observed_edges = 0
             # Incident in-edges
             for u, v, k, data in graph.in_edges(canonical_entity_id, keys=True, data=True):
                 if data.get("evidence_class") == "OBSERVED":
                     observed_edges += 1
+                for pid in data.get("provenance_ids", []):
+                    if pid is not None:
+                        supporting_prov_ids.add(int(pid))
+                cid = data.get("correlation_id")
+                if cid:
+                    supporting_corr_ids.add(str(cid).strip())
             # Incident out-edges
             for u, v, k, data in graph.out_edges(canonical_entity_id, keys=True, data=True):
                 if data.get("evidence_class") == "OBSERVED":
                     observed_edges += 1
+                for pid in data.get("provenance_ids", []):
+                    if pid is not None:
+                        supporting_prov_ids.add(int(pid))
+                cid = data.get("correlation_id")
+                if cid:
+                    supporting_corr_ids.add(str(cid).strip())
             observed_edge_ratio = float(observed_edges / graph_degree)
 
     # 3. Correlations (Phase 4)

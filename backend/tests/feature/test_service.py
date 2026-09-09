@@ -16,7 +16,7 @@ Verifications:
 
 import uuid
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.db.models import (
@@ -91,25 +91,60 @@ def test_multi_run_coexistence_no_unique_constraint_collision(seeded_db: Session
     assert rec_count == res1.total_records_generated * 3
 
 
+SEALED_PHASE_0_TO_6_TABLES = [
+    # Phase 3 (12 tables)
+    "evidence_files",
+    "ingestion_runs",
+    "record_provenance",
+    "blockchain_transactions",
+    "transaction_inputs",
+    "transaction_outputs",
+    "network_observations",
+    "blockchain_addresses",
+    "address_transactions",
+    "unified_observations",
+    "quarantined_records",
+    "evidence_conflicts",
+    # Phase 4 (3 tables)
+    "correlation_runs",
+    "evidence_correlations",
+    "correlation_evidence_links",
+    # Phase 5 (1 table)
+    "graph_runs",
+    # Phase 6 (2 tables)
+    "temporal_analysis_runs",
+    "temporal_findings",
+]
+
+
 def test_source_tables_immutability(seeded_db: Session):
-    """TEST-F19: Phase 3, 4, 5, and 6 source tables remain 100% unmodified."""
-    tx_count_before = seeded_db.execute(select(func.count(BlockchainTransactionModel.txid))).scalar_one()
-    net_count_before = seeded_db.execute(select(func.count(NetworkObservationModel.id))).scalar_one()
-    addr_count_before = seeded_db.execute(select(func.count(BlockchainAddressModel.address))).scalar_one()
-    tf_count_before = seeded_db.execute(select(func.count(TemporalFindingModel.id))).scalar_one()
+    """TEST-F19: All 18 sealed Phase 0-6 source/analytical tables remain 100% immutable (zero INSERT/UPDATE/DELETE)."""
+    assert len(SEALED_PHASE_0_TO_6_TABLES) == 18
+
+    # Snapshot table row counts and content hashes before extraction
+    snapshot_before: dict[str, tuple[int, list[str]]] = {}
+    for tbl in SEALED_PHASE_0_TO_6_TABLES:
+        cnt = seeded_db.execute(text(f"SELECT count(*) FROM {tbl};")).scalar_one()
+        rows = [str(r) for r in seeded_db.execute(text(f"SELECT * FROM {tbl} ORDER BY 1;")).fetchall()]
+        snapshot_before[tbl] = (cnt, rows)
 
     service = BehavioralFeatureService(seeded_db)
     service.execute_feature_extraction(FeatureExtractionRequest())
 
-    tx_count_after = seeded_db.execute(select(func.count(BlockchainTransactionModel.txid))).scalar_one()
-    net_count_after = seeded_db.execute(select(func.count(NetworkObservationModel.id))).scalar_one()
-    addr_count_after = seeded_db.execute(select(func.count(BlockchainAddressModel.address))).scalar_one()
-    tf_count_after = seeded_db.execute(select(func.count(TemporalFindingModel.id))).scalar_one()
+    # Snapshot and verify parity after extraction
+    for tbl in SEALED_PHASE_0_TO_6_TABLES:
+        cnt_after = seeded_db.execute(text(f"SELECT count(*) FROM {tbl};")).scalar_one()
+        rows_after = [str(r) for r in seeded_db.execute(text(f"SELECT * FROM {tbl} ORDER BY 1;")).fetchall()]
+        cnt_before, rows_before = snapshot_before[tbl]
 
-    assert tx_count_before == tx_count_after
-    assert net_count_before == net_count_after
-    assert addr_count_before == addr_count_after
-    assert tf_count_before == tf_count_after
+        # Zero INSERT and Zero DELETE: count must match exactly
+        assert cnt_before == cnt_after, (
+            f"Immutability violation on '{tbl}': count changed from {cnt_before} to {cnt_after}"
+        )
+        # Zero UPDATE: content of every row must match exactly
+        assert rows_before == rows_after, (
+            f"Immutability violation on '{tbl}': row content was modified"
+        )
 
 
 def test_empty_database_produces_zero_records_safely(clean_db: Session):
