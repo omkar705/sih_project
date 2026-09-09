@@ -1,9 +1,9 @@
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
-[![Status](https://img.shields.io/badge/Phase-4%20Correlation%20Completed-brightgreen.svg)](docs/architecture.md)
+[![Status](https://img.shields.io/badge/Phase-5%20Evidence%20Graph%20Completed-brightgreen.svg)](docs/architecture.md)
 [![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
 [![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
-[![Tests](https://img.shields.io/badge/Tests-109%20Passed-success.svg)](#10-how-to-run-tests)
+[![Tests](https://img.shields.io/badge/Tests-135%20Passed-success.svg)](#10-how-to-run-tests)
 [![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
 
 ---
@@ -138,6 +138,19 @@ HUMAN INVESTIGATOR REVIEW
   - Rule D: `NETWORK_TO_ADDRESS_DERIVED` (`DERIVED_LINK_VIA_TRANSACTION`, intermediate TXID preserved)
   - Rule E: `NETWORK_UNIFIED_MATCH` (`CO_OBSERVED_TELEMETRY_MATCH`, 100% exact 6-field equality)
 - [x] Complete test suite passing: 109 passed tests in Docker Python 3.12 runtime.
+
+### Phase 5: Entity Resolution & Evidence Graph Engine
+- [x] In-memory `networkx.MultiDiGraph` analytical projection constructed strictly from PostgreSQL authoritative source of truth.
+- [x] Strictly whitelisted node types: `IP`, `TRANSACTION`, `ADDRESS` only. Zero fabricated entities (person, wallet owner, criminal, organization).
+- [x] Multi-edge preservation: distinct evidence relationships between identical endpoints remain independent MultiDiGraph edges with deterministic distinct edge IDs.
+- [x] Critical Requirement 1: `NETWORK_UNIFIED_MATCH` represented as `IP -> IP` edge only while strictly preserving observation-level evidence (network fingerprint, source observation ID, unified observation ID, correlation ID, 6-field exact match context, non-intrinsic disclaimer).
+- [x] Critical Requirement 2: Deterministic canonical graph representation with SHA-256 and standard cryptographic collision resistance; volatile operational execution metadata excluded from hash.
+- [x] Critical Requirement 4: Explicit `OBSERVED` vs `DERIVED` edge partition; `NETWORK_DERIVED_ADDRESS` preserves intermediate transaction TXID.
+- [x] Critical Requirement 6: Source immutability verified across all 15 Phase 3 and Phase 4 tables.
+- [x] Critical Requirement 7: Empty database state produces valid empty MultiDiGraph and deterministic hash.
+- [x] 10-point Graph integrity validation matrix enforced via `EvidenceGraphValidator`.
+- [x] Operational audit lifecycle (`RUNNING` -> `SUCCESS` | `FAILED`) tracked in `graph_runs` PostgreSQL table.
+- [x] Complete test suite passing: 135 passed tests (all 109 Phase 0–4 + 26 Phase 5) in Docker Python 3.12 runtime.
 
 ---
 

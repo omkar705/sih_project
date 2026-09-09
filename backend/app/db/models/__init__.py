@@ -24,6 +24,7 @@ from app.db.models.correlation import (
     CorrelationRunModel,
     EvidenceCorrelationModel,
 )
+from app.db.models.graph import GraphRunModel
 from app.db.models.network import NetworkObservationModel
 from app.db.models.unified import UnifiedObservationModel
 
