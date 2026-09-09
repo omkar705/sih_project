@@ -2,10 +2,13 @@
 
 from fastapi import APIRouter
 from app.api.v1.health import router as health_router
+from app.api.v1.investigations import router as investigations_router
 
 api_v1_router = APIRouter()
 
 # Register core health & diagnostic endpoints
 api_v1_router.include_router(health_router)
 
-# Future phase routers (ingestion, correlation, graph, ML, leads) will be registered here
+# Register Phase 9 investigative intelligence endpoints
+api_v1_router.include_router(investigations_router)
+

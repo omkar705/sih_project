@@ -29,6 +29,12 @@ from app.db.models.feature import (
     BehavioralFeatureRunModel,
 )
 from app.db.models.graph import GraphRunModel
+from app.db.models.intelligence import (
+    InvestigativeExplanationModel,
+    InvestigativePriorityModel,
+    InvestigativePriorityRunModel,
+    InvestigativeSignalModel,
+)
 from app.db.models.ml import (
     MLAnomalyResultModel,
     MLExplanationModel,
