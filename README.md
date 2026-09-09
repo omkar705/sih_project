@@ -3,7 +3,7 @@
 [![Status](https://img.shields.io/badge/Phase-3%20Persistence%20Completed-brightgreen.svg)](docs/architecture.md)
 [![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
 [![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
-[![Tests](https://img.shields.io/badge/Tests-89%20Passed-success.svg)](#10-how-to-run-tests)
+[![Tests](https://img.shields.io/badge/Tests-92%20Passed-success.svg)](#10-how-to-run-tests)
 [![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
 
 ---
@@ -119,9 +119,10 @@ HUMAN INVESTIGATOR REVIEW
 - [x] Deterministic address `tx_count` invariant: $\max(\max_{s \in S(A)} s, |T(A)|)$.
 - [x] Content-Hash Decision Gate isolating material collisions in `evidence_conflicts` (no silent overwrites).
 - [x] Canonical JSON network observation fingerprinting with sorted field boundaries.
+- [x] Parent-first persistence & orphan child quarantine: Child records require an existing parent transaction; orphan child records are quarantined with `ORPHAN_CHILD_RECORD` rather than represented by synthetic stubs.
 - [x] Exact financial precision (`BIGINT` satoshis, `NUMERIC(16,8)` BTC, zero float).
 - [x] Forensic immutability with `ON DELETE RESTRICT` on quarantine and conflict records.
-- [x] Complete test suite passing: 89 passed tests in Docker Python 3.12 runtime.
+- [x] Complete test suite passing: 92 passed tests in Docker Python 3.12 runtime.
 
 ---
 
@@ -233,7 +234,7 @@ docker compose down -v
 Run the full automated test suite (Phases 0 through 3) inside the authoritative Docker Python 3.12 environment:
 ```bash
 docker exec sih-backend pytest tests/ -v
-# Output: 89 passed in ~18s
+# Output: 92 passed in ~18s
 ```
 
 ### Backend Test Suite (Direct Host)

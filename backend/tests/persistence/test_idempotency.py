@@ -189,7 +189,7 @@ def test_mixed_snapshot_and_granular_address_tx_count_invariant(clean_db, db_ses
     tx_count(A) = max(max S(A), |T(A)|)
     Guarantees no additive corruption or inflation between snapshot and granular feeds.
     """
-    from app.ingestion.models.canonical import CanonicalAddress, CanonicalTransactionInput
+    from app.ingestion.models.canonical import CanonicalAddress, CanonicalTransaction, CanonicalTransactionInput
     from app.ingestion.models.provenance import IngestionRunManifest, RecordProvenance
     from app.ingestion.orchestrator import IngestionResult
 
@@ -236,7 +236,53 @@ def test_mixed_snapshot_and_granular_address_tx_count_invariant(clean_db, db_ses
     addr_in_db = db_session.get(BlockchainAddressModel, target_addr)
     assert addr_in_db.tx_count == 100
 
-    # Step 2: Ingest 3 distinct granular transactions for this address
+    # Step 2: Ingest 3 parent transactions first (parent-first persistence)
+    for i in range(1, 4):
+        txid = f"{i}" * 64
+        tx_rec = CanonicalTransaction(
+            txid=txid,
+            timestamp="2026-03-01T12:00:00Z",
+            fee=0.0001,
+            fee_satoshis=10000,
+            total_input=0.0101,
+            total_input_satoshis=1010000,
+            total_output=0.01,
+            total_output_satoshis=1000000,
+            input_count=1,
+            output_count=1,
+            script_type="P2WPKH",
+            provenance=RecordProvenance(
+                source_file_sha256="tx" * 32,
+                source_file_name="txs.csv",
+                source_record_index=i,
+                source_record_hash="th" * 32,
+            ),
+        )
+        res_tx = IngestionResult(
+            manifest=IngestionRunManifest(
+                run_id=f"00000000-0000-0000-0000-0000000000{i+20}",
+                source_file_path="txs.csv",
+                source_file_sha256="tx" * 32,
+                source_file_size_bytes=100,
+                source_format="csv",
+                detected_schema="transaction",
+                started_at="2026-03-01T12:00:00Z",
+                completed_at="2026-03-01T12:00:01Z",
+                duration_ms=5.0,
+                total_records=1,
+                valid_records=1,
+                quarantined_records=0,
+                duplicate_records=0,
+                status="SUCCESS",
+                canonical_dataset_hash=f"tx_hash_{i}",
+            ),
+            valid_records=[tx_rec],
+            quarantined_records=[],
+        )
+        persistence_service.persist_ingestion_result(db_session, res_tx)
+        db_session.commit()
+
+    # Step 3: Ingest 3 distinct granular inputs for this address
     # Invariant: |T(A)| = 3 <= 100 => tx_count must STAY 100 (NOT sum to 103!)
     for i in range(1, 4):
         txid = f"{i}" * 64

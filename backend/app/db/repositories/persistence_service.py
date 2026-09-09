@@ -174,31 +174,46 @@ class EvidencePersistenceService:
         duplicate_count = 0
         conflict_count = 0
         persisted_valid_count = 0
+        quarantined_count = len(result.quarantined_records)
 
         for record in result.valid_records:
             if isinstance(record, CanonicalTransaction):
-                dup, conf = self._persist_transaction(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_transaction(session, record, evidence_file.id, ingestion_run.id)
             elif isinstance(record, CanonicalTransactionInput):
-                dup, conf = self._persist_transaction_input(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_transaction_input(session, record, evidence_file.id, ingestion_run.id)
             elif isinstance(record, CanonicalTransactionOutput):
-                dup, conf = self._persist_transaction_output(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_transaction_output(session, record, evidence_file.id, ingestion_run.id)
             elif isinstance(record, CanonicalAddress):
-                dup, conf = self._persist_address(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_address(session, record, evidence_file.id, ingestion_run.id)
             elif isinstance(record, CanonicalNetworkObservation):
-                dup, conf = self._persist_network_observation(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_network_observation(session, record, evidence_file.id, ingestion_run.id)
             elif isinstance(record, CanonicalUnifiedObservation):
-                dup, conf = self._persist_unified_observation(session, record, evidence_file.id, ingestion_run.id)
+                status, dup, conf = self._persist_unified_observation(session, record, evidence_file.id, ingestion_run.id)
             else:
-                dup, conf = 0, 0
+                status, dup, conf = "SKIPPED", 0, 0
 
-            duplicate_count += dup
-            conflict_count += conf
-            persisted_valid_count += 1
+            if status == "QUARANTINED":
+                quarantined_count += 1
+            else:
+                duplicate_count += dup
+                conflict_count += conf
+                persisted_valid_count += 1
 
         # 5. Update Run Telemetry
         ingestion_run.duplicate_records = duplicate_count
-        if conflict_count > 0 and ingestion_run.status == "SUCCESS":
+        ingestion_run.quarantined_records = quarantined_count
+
+        # Status determination:
+        # If any records were quarantined in this run (Phase 2 validation or Phase 3 orphan check):
+        if quarantined_count > 0:
+            if persisted_valid_count == 0 and len(result.valid_records) > 0:
+                ingestion_run.status = "FAILED"
+            else:
+                ingestion_run.status = "PARTIAL_SUCCESS"
+        elif conflict_count > 0:
             ingestion_run.status = "PARTIAL_SUCCESS"
+        elif ingestion_run.status == "SUCCESS":
+            ingestion_run.status = "SUCCESS"
 
         session.flush()
 
@@ -206,7 +221,7 @@ class EvidencePersistenceService:
             "Persisted run %s (valid=%d, quarantined=%d, duplicate=%d, conflict=%d, status=%s)",
             manifest.run_id,
             persisted_valid_count,
-            len(result.quarantined_records),
+            quarantined_count,
             duplicate_count,
             conflict_count,
             ingestion_run.status,
@@ -217,33 +232,31 @@ class EvidencePersistenceService:
             run_id=manifest.run_id,
             total_records=manifest.total_records,
             persisted_valid=persisted_valid_count,
-            persisted_quarantined=len(result.quarantined_records),
+            persisted_quarantined=quarantined_count,
             duplicate_records=duplicate_count,
             conflict_records=conflict_count,
             status=ingestion_run.status,
             canonical_dataset_hash=manifest.canonical_dataset_hash,
         )
 
-    def _ensure_transaction_stub(self, session: Session, txid: str) -> None:
-        """Create transaction stub if referenced inputs/outputs arrive before parent transaction."""
-        existing = session.get(BlockchainTransactionModel, txid)
-        if existing is None:
-            stub = BlockchainTransactionModel(
-                txid=txid,
-                canonical_content_hash="STUB_" + txid[:59],
-                block_timestamp=datetime.now(timezone.utc),
-                fee_satoshis=0,
-                fee_btc=0.0,
-                total_input_satoshis=0,
-                total_input_btc=0.0,
-                total_output_satoshis=0,
-                total_output_btc=0.0,
-                input_count=1,
-                output_count=1,
-                dominant_script_type="P2WPKH",
+    def _register_address_only(
+        self, session: Session, address: str, seen_dt: datetime, address_type: str = "unknown"
+    ) -> None:
+        """Register or update address activity without transaction FK link."""
+        addr_row = session.get(BlockchainAddressModel, address)
+        if addr_row is None:
+            addr_row = BlockchainAddressModel(
+                address=address,
+                address_type=address_type,
+                first_seen=seen_dt,
+                last_seen=seen_dt,
+                tx_count=1,
             )
-            session.add(stub)
+            session.add(addr_row)
             session.flush()
+        else:
+            addr_row.first_seen = min(addr_row.first_seen, seen_dt)
+            addr_row.last_seen = max(addr_row.last_seen, seen_dt)
 
     def _register_address_and_link(
         self, session: Session, address: str, txid: str, seen_dt: datetime, address_type: str = "unknown"
@@ -280,43 +293,29 @@ class EvidencePersistenceService:
 
     def _persist_transaction(
         self, session: Session, record: CanonicalTransaction, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
-        """Persist transaction with Content-Hash Decision Gate."""
+    ) -> tuple[str, int, int]:
+        """Persist transaction with Content-Hash Decision Gate (immutable, no stubs)."""
         txid = record.txid
         incoming_hash = record.compute_canonical_hash()
         existing = session.get(BlockchainTransactionModel, txid)
 
-        if existing is None or existing.canonical_content_hash.startswith("STUB_"):
+        if existing is None:
             block_dt = datetime.fromisoformat(record.timestamp)
-            if existing is not None:
-                # Replace stub with authentic transaction record
-                existing.canonical_content_hash = incoming_hash
-                existing.block_timestamp = block_dt
-                existing.fee_satoshis = record.fee_satoshis
-                existing.fee_btc = record.fee
-                existing.total_input_satoshis = record.total_input_satoshis
-                existing.total_input_btc = record.total_input
-                existing.total_output_satoshis = record.total_output_satoshis
-                existing.total_output_btc = record.total_output
-                existing.input_count = record.input_count
-                existing.output_count = record.output_count
-                existing.dominant_script_type = record.script_type
-            else:
-                tx_model = BlockchainTransactionModel(
-                    txid=txid,
-                    canonical_content_hash=incoming_hash,
-                    block_timestamp=block_dt,
-                    fee_satoshis=record.fee_satoshis,
-                    fee_btc=record.fee,
-                    total_input_satoshis=record.total_input_satoshis,
-                    total_input_btc=record.total_input,
-                    total_output_satoshis=record.total_output_satoshis,
-                    total_output_btc=record.total_output,
-                    input_count=record.input_count,
-                    output_count=record.output_count,
-                    dominant_script_type=record.script_type,
-                )
-                session.add(tx_model)
+            tx_model = BlockchainTransactionModel(
+                txid=txid,
+                canonical_content_hash=incoming_hash,
+                block_timestamp=block_dt,
+                fee_satoshis=record.fee_satoshis,
+                fee_btc=record.fee,
+                total_input_satoshis=record.total_input_satoshis,
+                total_input_btc=record.total_input,
+                total_output_satoshis=record.total_output_satoshis,
+                total_output_btc=record.total_output,
+                input_count=record.input_count,
+                output_count=record.output_count,
+                dominant_script_type=record.script_type,
+            )
+            session.add(tx_model)
 
             session.add(
                 RecordProvenanceModel(
@@ -329,7 +328,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 0
+            return "PERSISTED", 0, 0
 
         # Existing record check
         if existing.canonical_content_hash == incoming_hash:
@@ -345,7 +344,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 1, 0
+            return "PERSISTED", 1, 0
         else:
             # Content conflict: preserve existing, record conflict, record conflicting provenance
             session.add(
@@ -371,15 +370,45 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 1
+            return "PERSISTED", 0, 1
 
     def _persist_transaction_input(
         self, session: Session, record: CanonicalTransactionInput, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
-        """Persist transaction input."""
-        self._ensure_transaction_stub(session, record.txid)
-        incoming_hash = record.compute_canonical_hash()
+    ) -> tuple[str, int, int]:
+        """Persist transaction input with parent-first verification (no stubs)."""
+        parent_tx = session.get(BlockchainTransactionModel, record.txid)
+        if parent_tx is None:
+            # Quarantine orphan input
+            q_id = uuid.uuid4()
+            q_model = QuarantinedRecordModel(
+                quarantine_id=q_id,
+                evidence_file_id=file_id,
+                ingestion_run_id=run_id,
+                source_record_index=record.provenance.source_record_index,
+                source_record_identifier=f"{record.txid}:{record.input_index}",
+                validation_category="semantic",
+                error_code="ORPHAN_CHILD_RECORD",
+                error_message=f"Missing parent blockchain transaction {record.txid}",
+                field_name="txid",
+                raw_record_snippet=str(record.to_deterministic_dict())[:512],
+                is_fatal=True,
+                quarantined_at=datetime.now(timezone.utc),
+            )
+            session.add(q_model)
+            session.add(
+                RecordProvenanceModel(
+                    evidence_file_id=file_id,
+                    ingestion_run_id=run_id,
+                    source_record_index=record.provenance.source_record_index,
+                    source_record_hash=record.provenance.source_record_hash,
+                    entity_type="quarantined_record",
+                    entity_id=str(q_id),
+                    canonical_content_hash=record.compute_canonical_hash(),
+                )
+            )
+            return "QUARANTINED", 0, 0
 
+        incoming_hash = record.compute_canonical_hash()
         stmt = select(TransactionInputModel).where(
             TransactionInputModel.txid == record.txid,
             TransactionInputModel.input_index == record.input_index,
@@ -398,7 +427,7 @@ class EvidencePersistenceService:
                 prev_output_index=record.prev_output_index,
             )
             session.add(input_model)
-            self._register_address_and_link(session, record.address, record.txid, datetime.now(timezone.utc))
+            self._register_address_and_link(session, record.address, record.txid, parent_tx.block_timestamp)
 
             session.add(
                 RecordProvenanceModel(
@@ -411,9 +440,9 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 0
+            return "PERSISTED", 0, 0
 
-        # Duplicate or conflict
+        # Duplicate
         session.add(
             RecordProvenanceModel(
                 evidence_file_id=file_id,
@@ -425,15 +454,45 @@ class EvidencePersistenceService:
                 canonical_content_hash=incoming_hash,
             )
         )
-        return 1, 0
+        return "PERSISTED", 1, 0
 
     def _persist_transaction_output(
         self, session: Session, record: CanonicalTransactionOutput, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
-        """Persist transaction output (Authoritative location of script format)."""
-        self._ensure_transaction_stub(session, record.txid)
-        incoming_hash = record.compute_canonical_hash()
+    ) -> tuple[str, int, int]:
+        """Persist transaction output with parent-first verification (no stubs)."""
+        parent_tx = session.get(BlockchainTransactionModel, record.txid)
+        if parent_tx is None:
+            # Quarantine orphan output
+            q_id = uuid.uuid4()
+            q_model = QuarantinedRecordModel(
+                quarantine_id=q_id,
+                evidence_file_id=file_id,
+                ingestion_run_id=run_id,
+                source_record_index=record.provenance.source_record_index,
+                source_record_identifier=f"{record.txid}:{record.output_index}",
+                validation_category="semantic",
+                error_code="ORPHAN_CHILD_RECORD",
+                error_message=f"Missing parent blockchain transaction {record.txid}",
+                field_name="txid",
+                raw_record_snippet=str(record.to_deterministic_dict())[:512],
+                is_fatal=True,
+                quarantined_at=datetime.now(timezone.utc),
+            )
+            session.add(q_model)
+            session.add(
+                RecordProvenanceModel(
+                    evidence_file_id=file_id,
+                    ingestion_run_id=run_id,
+                    source_record_index=record.provenance.source_record_index,
+                    source_record_hash=record.provenance.source_record_hash,
+                    entity_type="quarantined_record",
+                    entity_id=str(q_id),
+                    canonical_content_hash=record.compute_canonical_hash(),
+                )
+            )
+            return "QUARANTINED", 0, 0
 
+        incoming_hash = record.compute_canonical_hash()
         stmt = select(TransactionOutputModel).where(
             TransactionOutputModel.txid == record.txid,
             TransactionOutputModel.output_index == record.output_index,
@@ -451,7 +510,7 @@ class EvidencePersistenceService:
                 script_type=record.script_type,
             )
             session.add(output_model)
-            self._register_address_and_link(session, record.address, record.txid, datetime.now(timezone.utc))
+            self._register_address_and_link(session, record.address, record.txid, parent_tx.block_timestamp, record.script_type)
 
             session.add(
                 RecordProvenanceModel(
@@ -464,7 +523,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 0
+            return "PERSISTED", 0, 0
 
         # Duplicate
         session.add(
@@ -478,11 +537,11 @@ class EvidencePersistenceService:
                 canonical_content_hash=incoming_hash,
             )
         )
-        return 1, 0
+        return "PERSISTED", 1, 0
 
     def _persist_address(
         self, session: Session, record: CanonicalAddress, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
+    ) -> tuple[str, int, int]:
         """Persist address catalog entry with deterministic aggregations."""
         addr = record.address
         incoming_hash = record.compute_canonical_hash()
@@ -512,7 +571,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 0
+            return "PERSISTED", 0, 0
 
         # Query granular distinct transactions if any exist
         distinct_cnt = session.execute(
@@ -544,11 +603,11 @@ class EvidencePersistenceService:
                 canonical_content_hash=incoming_hash,
             )
         )
-        return (1 if is_identical else 0), 0
+        return "PERSISTED", (1 if is_identical else 0), 0
 
     def _persist_network_observation(
         self, session: Session, record: CanonicalNetworkObservation, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
+    ) -> tuple[str, int, int]:
         """Persist network observation identified deterministically by observation_fingerprint."""
         obs_fp = self.derive_network_fingerprint(
             record.timestamp,
@@ -595,7 +654,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 0
+            return "PERSISTED", 0, 0
 
         # Duplicate fingerprint check
         if existing.canonical_content_hash == incoming_hash or existing.observation_fingerprint == obs_fp:
@@ -610,7 +669,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 1, 0
+            return "PERSISTED", 1, 0
         else:
             session.add(
                 EvidenceConflictModel(
@@ -635,11 +694,11 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 1
+            return "PERSISTED", 0, 1
 
     def _persist_unified_observation(
         self, session: Session, record: CanonicalUnifiedObservation, file_id: int, run_id: uuid.UUID
-    ) -> tuple[int, int]:
+    ) -> tuple[str, int, int]:
         """Persist flat unified observation and emit multi-entity provenance."""
         obs_id = record.observation_id
         incoming_hash = record.compute_canonical_hash()
@@ -684,13 +743,20 @@ class EvidencePersistenceService:
                 )
             )
 
-            # Register addresses in catalog
+            # Register addresses in catalog without stubs
             if record.txid:
-                self._ensure_transaction_stub(session, record.txid)
+                parent_tx = session.get(BlockchainTransactionModel, record.txid)
+                if parent_tx is not None:
+                    for addr in record.input_addresses + record.output_addresses:
+                        self._register_address_and_link(session, addr, record.txid, obs_dt, record.script_type)
+                else:
+                    for addr in record.input_addresses + record.output_addresses:
+                        self._register_address_only(session, addr, obs_dt, record.script_type)
+            else:
                 for addr in record.input_addresses + record.output_addresses:
-                    self._register_address_and_link(session, addr, record.txid, obs_dt, record.script_type)
+                    self._register_address_only(session, addr, obs_dt, record.script_type)
 
-            return 0, 0
+            return "PERSISTED", 0, 0
 
         if existing.canonical_content_hash == incoming_hash:
             session.add(
@@ -704,7 +770,7 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 1, 0
+            return "PERSISTED", 1, 0
         else:
             session.add(
                 EvidenceConflictModel(
@@ -729,4 +795,4 @@ class EvidencePersistenceService:
                     canonical_content_hash=incoming_hash,
                 )
             )
-            return 0, 1
+            return "PERSISTED", 0, 1

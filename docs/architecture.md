@@ -198,6 +198,9 @@ The persistence layer serves as the immutable, forensic source of truth for all 
 - **Content-Hash Decision Gate**: If an incoming record collides on natural key with conflicting canonical content, the existing record is **never silently overwritten**. The conflict is isolated in `evidence_conflicts`, dual provenance is retained, and run status is set to `PARTIAL_SUCCESS`.
 - **Exact Satoshi Precision**: All financial amounts are stored as exact integer Satoshis (`BIGINT`) alongside decimal BTC (`NUMERIC(16, 8)`). Zero IEEE 754 floating-point representation.
 - **Canonical Network Fingerprints**: SHA-256 over deterministic JSON representation (`dst_ip`, `dst_port`, `src_ip`, `src_port`, `timestamp`, `txid` with sorted keys). Empty/null TXIDs normalize identically, independent of arbitrary observation IDs.
+- **Parent-First Persistence & Orphan Child Quarantine**:
+  Child transaction records (`transaction_inputs`, `transaction_outputs`) require an existing parent blockchain transaction in `blockchain_transactions`. Orphan child records referencing missing TXIDs are quarantined with error code `ORPHAN_CHILD_RECORD` rather than represented by synthetic transaction entities or stubs. This is intentional forensic and evidence integrity behavior: the persistence layer never fabricates fake transaction headers or synthetic timestamps merely to satisfy relational foreign keys, preserving strict evidence immutability and content-hash integrity.
 - **Forensic Retention (`ON DELETE RESTRICT`)**: `quarantined_records`, `evidence_conflicts`, and `record_provenance` restrict deletion of parent `ingestion_runs`.
 - **Zero Simulation Leakage**: Zero ground-truth columns (`scenario_id`, `behavioral_label`, `pattern_type`, `rationale`) exist in persistence tables.
+
 
