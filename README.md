@@ -1,9 +1,9 @@
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
-[![Status](https://img.shields.io/badge/Phase-3%20Persistence%20Completed-brightgreen.svg)](docs/architecture.md)
+[![Status](https://img.shields.io/badge/Phase-4%20Correlation%20Completed-brightgreen.svg)](docs/architecture.md)
 [![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
 [![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
-[![Tests](https://img.shields.io/badge/Tests-92%20Passed-success.svg)](#10-how-to-run-tests)
+[![Tests](https://img.shields.io/badge/Tests-109%20Passed-success.svg)](#10-how-to-run-tests)
 [![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
 
 ---
@@ -59,7 +59,7 @@ DATA VALIDATION & NORMALIZATION (Phase 2)
 POSTGRESQL PERSISTENCE (Phase 3 - 12 Authoritative Tables)
       |
       v
-CROSS-LAYER CORRELATION (Network-layer <-> Blockchain-layer) [Phase 4]
+CROSS-LAYER CORRELATION (Phase 4 - 3 Correlation Tables)
       |
       v
 ENTITY & RELATIONSHIP GRAPH (NetworkX Analytics) [Phase 5]
@@ -88,7 +88,7 @@ HUMAN INVESTIGATOR REVIEW
 
 ---
 
-## 5. Current Implementation Status (Phases 0 - 3 Completed)
+## 5. Current Implementation Status (Phases 0 - 4 Completed)
 
 ### Phase 0: Engineering Foundation
 - [x] Isolated project architecture with zero port collisions.
@@ -122,7 +122,22 @@ HUMAN INVESTIGATOR REVIEW
 - [x] Parent-first persistence & orphan child quarantine: Child records require an existing parent transaction; orphan child records are quarantined with `ORPHAN_CHILD_RECORD` rather than represented by synthetic stubs.
 - [x] Exact financial precision (`BIGINT` satoshis, `NUMERIC(16,8)` BTC, zero float).
 - [x] Forensic immutability with `ON DELETE RESTRICT` on quarantine and conflict records.
-- [x] Complete test suite passing: 92 passed tests in Docker Python 3.12 runtime.
+
+### Phase 4: Cross-Layer Evidence Correlation Engine
+- [x] Exactly 3 correlation persistence tables: `correlation_runs`, `evidence_correlations`, `correlation_evidence_links`.
+- [x] Declarative, bidirectional Alembic migration `002_phase4_correlation_schema`.
+- [x] Deterministic correlation identity using SHA-256 and database uniqueness constraint.
+- [x] Complete multi-run and multi-file provenance preservation through `correlation_evidence_links` junction table without arbitrary truncation.
+- [x] Dual-transaction failure atomicity: relationship writes roll back on exception, while audit run record survives with `status=FAILED` and error details.
+- [x] Source evidence immutability verified across all 8 Phase 3 persistence tables.
+- [x] Rules A–E implemented with controlled non-attributive vocabulary:
+  - Rule A: `NETWORK_TO_TRANSACTION` (`OBSERVED_ASSOCIATED_WITH_TX`)
+  - Rule B: `UNIFIED_TO_TRANSACTION` (`OBSERVED_ASSOCIATED_WITH_TX`)
+  - Rule C1: `TRANSACTION_INPUT_ADDRESS` (`SPENT_FROM_INPUT_ADDRESS`)
+  - Rule C2: `TRANSACTION_OUTPUT_ADDRESS` (`RECEIVED_TO_OUTPUT_ADDRESS`)
+  - Rule D: `NETWORK_TO_ADDRESS_DERIVED` (`DERIVED_LINK_VIA_TRANSACTION`, intermediate TXID preserved)
+  - Rule E: `NETWORK_UNIFIED_MATCH` (`CO_OBSERVED_TELEMETRY_MATCH`, 100% exact 6-field equality)
+- [x] Complete test suite passing: 109 passed tests in Docker Python 3.12 runtime.
 
 ---
 
