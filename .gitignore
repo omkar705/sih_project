@@ -71,6 +71,8 @@ data/generated/*
 !data/generated/.gitkeep
 data/reference/*
 !data/reference/.gitkeep
+data/models/*.joblib
+!data/models/.gitkeep
 
 # IDEs & Editors
 .idea/

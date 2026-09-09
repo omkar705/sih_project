@@ -29,6 +29,13 @@ from app.db.models.feature import (
     BehavioralFeatureRunModel,
 )
 from app.db.models.graph import GraphRunModel
+from app.db.models.ml import (
+    MLAnomalyResultModel,
+    MLExplanationModel,
+    MLInferenceRunModel,
+    MLModel,
+    MLTrainingRunModel,
+)
 from app.db.models.network import NetworkObservationModel
 from app.db.models.temporal import (
     TemporalAnalysisRunModel,
