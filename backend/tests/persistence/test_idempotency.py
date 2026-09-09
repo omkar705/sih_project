@@ -182,3 +182,114 @@ def test_address_window_expansion_across_files(clean_db, db_session: Session, pe
     assert persisted_addr.first_seen == datetime.fromisoformat("2026-03-01T08:00:00+00:00")
     assert persisted_addr.last_seen == datetime.fromisoformat("2026-03-01T18:00:00+00:00")
     assert persisted_addr.tx_count == 8
+
+
+def test_mixed_snapshot_and_granular_address_tx_count_invariant(clean_db, db_session: Session, persistence_service: EvidencePersistenceService):
+    """Verify the formal invariant:
+    tx_count(A) = max(max S(A), |T(A)|)
+    Guarantees no additive corruption or inflation between snapshot and granular feeds.
+    """
+    from app.ingestion.models.canonical import CanonicalAddress, CanonicalTransactionInput
+    from app.ingestion.models.provenance import IngestionRunManifest, RecordProvenance
+    from app.ingestion.orchestrator import IngestionResult
+
+    target_addr = "1MixedInvariantTestAddressXXXXXXXXXX"
+
+    # Step 1: Snapshot establishes count = 100
+    snap_rec = CanonicalAddress(
+        address=target_addr,
+        address_type="legacy",
+        first_seen="2026-03-01T10:00:00Z",
+        last_seen="2026-03-01T12:00:00Z",
+        tx_count=100,
+        provenance=RecordProvenance(
+            source_file_sha256="s1" * 32,
+            source_file_name="snapshot.csv",
+            source_record_index=1,
+            source_record_hash="h1" * 32,
+        ),
+    )
+    res_snap = IngestionResult(
+        manifest=IngestionRunManifest(
+            run_id="00000000-0000-0000-0000-000000000010",
+            source_file_path="snapshot.csv",
+            source_file_sha256="s1" * 32,
+            source_file_size_bytes=100,
+            source_format="csv",
+            detected_schema="address",
+            started_at="2026-03-01T12:00:00Z",
+            completed_at="2026-03-01T12:00:01Z",
+            duration_ms=5.0,
+            total_records=1,
+            valid_records=1,
+            quarantined_records=0,
+            duplicate_records=0,
+            status="SUCCESS",
+            canonical_dataset_hash="snap_hash",
+        ),
+        valid_records=[snap_rec],
+        quarantined_records=[],
+    )
+    persistence_service.persist_ingestion_result(db_session, res_snap)
+    db_session.commit()
+
+    addr_in_db = db_session.get(BlockchainAddressModel, target_addr)
+    assert addr_in_db.tx_count == 100
+
+    # Step 2: Ingest 3 distinct granular transactions for this address
+    # Invariant: |T(A)| = 3 <= 100 => tx_count must STAY 100 (NOT sum to 103!)
+    for i in range(1, 4):
+        txid = f"{i}" * 64
+        input_rec = CanonicalTransactionInput(
+            txid=txid,
+            input_index=0,
+            address=target_addr,
+            amount=0.01,
+            amount_satoshis=1000000,
+            provenance=RecordProvenance(
+                source_file_sha256="g1" * 32,
+                source_file_name="granular.csv",
+                source_record_index=i,
+                source_record_hash="gh" * 32,
+            ),
+        )
+        res_in = IngestionResult(
+            manifest=IngestionRunManifest(
+                run_id=f"00000000-0000-0000-0000-0000000000{i+10}",
+                source_file_path="granular.csv",
+                source_file_sha256="g1" * 32,
+                source_file_size_bytes=100,
+                source_format="csv",
+                detected_schema="transaction_input",
+                started_at="2026-03-01T12:00:00Z",
+                completed_at="2026-03-01T12:00:01Z",
+                duration_ms=5.0,
+                total_records=1,
+                valid_records=1,
+                quarantined_records=0,
+                duplicate_records=0,
+                status="SUCCESS",
+                canonical_dataset_hash=f"in_hash_{i}",
+            ),
+            valid_records=[input_rec],
+            quarantined_records=[],
+        )
+        persistence_service.persist_ingestion_result(db_session, res_in)
+        db_session.commit()
+
+    addr_in_db = db_session.get(BlockchainAddressModel, target_addr)
+    # tx_count must remain 100 because 100 >= 3
+    assert addr_in_db.tx_count == 100
+
+    # Step 3: Re-ingest the exact same granular transaction with a new operational run_id
+    # Invariant: zero count inflation on repeated ingestion
+    res_in_repeat = IngestionResult(
+        manifest=res_in.manifest.model_copy(update={"run_id": "00000000-0000-0000-0000-000000000099"}),
+        valid_records=res_in.valid_records,
+        quarantined_records=res_in.quarantined_records,
+    )
+    rep_repeat = persistence_service.persist_ingestion_result(db_session, res_in_repeat)
+    db_session.commit()
+    assert rep_repeat.duplicate_records == 1
+    addr_in_db = db_session.get(BlockchainAddressModel, target_addr)
+    assert addr_in_db.tx_count == 100

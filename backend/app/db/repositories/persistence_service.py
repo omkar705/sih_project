@@ -15,11 +15,12 @@ Guarantees:
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
@@ -45,7 +46,12 @@ from app.ingestion.models.canonical import (
     CanonicalTransactionInput,
     CanonicalTransactionOutput,
     CanonicalUnifiedObservation,
+    _deterministic_serialize,
 )
+from app.ingestion.normalizers.bitcoin import normalize_txid
+from app.ingestion.normalizers.ip import normalize_ip
+from app.ingestion.normalizers.numeric import normalize_port
+from app.ingestion.normalizers.timestamp import normalize_timestamp
 from app.ingestion.orchestrator import IngestionResult
 
 logger = get_logger("persistence_service")
@@ -78,9 +84,27 @@ class EvidencePersistenceService:
         dst_port: int,
         txid: Optional[str] = None,
     ) -> str:
-        """Derive deterministic cryptographic fingerprint of physical network telemetry event."""
-        payload = f"{timestamp_str}|{src_ip}|{dst_ip}|{src_port}|{dst_port}|{txid or ''}"
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        """Derive deterministic cryptographic fingerprint of physical network telemetry event
+        using Phase 2 canonical JSON serialization with explicit field boundaries.
+        """
+        norm_ts = normalize_timestamp(timestamp_str)
+        ts_str = norm_ts[1] if isinstance(norm_ts, tuple) else str(norm_ts)
+        canonical_dict = {
+            "dst_ip": normalize_ip(dst_ip),
+            "dst_port": normalize_port(dst_port),
+            "src_ip": normalize_ip(src_ip),
+            "src_port": normalize_port(src_port),
+            "timestamp": ts_str,
+            "txid": normalize_txid(txid) if txid else None,
+        }
+        det_dict = _deterministic_serialize(canonical_dict)
+        serialized_bytes = json.dumps(
+            det_dict,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode("utf-8")
+        return hashlib.sha256(serialized_bytes).hexdigest()
 
     def persist_ingestion_result(
         self, session: Session, result: IngestionResult
@@ -246,6 +270,13 @@ class EvidencePersistenceService:
             link = AddressTransactionModel(address=address, txid=txid, seen_at=seen_dt)
             session.add(link)
             session.flush()
+            # Enforce invariant: max(max snapshot count, distinct granular (address, txid) associations)
+            distinct_cnt = session.execute(
+                select(func.count(AddressTransactionModel.txid)).where(
+                    AddressTransactionModel.address == address
+                )
+            ).scalar() or 1
+            addr_row.tx_count = max(addr_row.tx_count, distinct_cnt)
 
     def _persist_transaction(
         self, session: Session, record: CanonicalTransaction, file_id: int, run_id: uuid.UUID
@@ -483,16 +514,24 @@ class EvidencePersistenceService:
             )
             return 0, 0
 
+        # Query granular distinct transactions if any exist
+        distinct_cnt = session.execute(
+            select(func.count(AddressTransactionModel.txid)).where(
+                AddressTransactionModel.address == addr
+            )
+        ).scalar() or 0
+
         # Deterministic aggregate expansion:
+        # Invariant: max(max snapshot count, distinct granular associations)
         # Repeated identical evidence: GREATEST(x, x) == x -> 0 inflation!
         is_identical = (
             existing.first_seen == first_dt
             and existing.last_seen == last_dt
-            and existing.tx_count == record.tx_count
+            and existing.tx_count == max(record.tx_count, distinct_cnt)
         )
         existing.first_seen = min(existing.first_seen, first_dt)
         existing.last_seen = max(existing.last_seen, last_dt)
-        existing.tx_count = max(existing.tx_count, record.tx_count)
+        existing.tx_count = max(existing.tx_count, record.tx_count, distinct_cnt)
 
         session.add(
             RecordProvenanceModel(
