@@ -20,6 +20,7 @@ from app.core.errors import (
     platform_exception_handler,
     generic_exception_handler,
 )
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.api.v1.router import api_v1_router
 
 # Setup structured logger
@@ -59,6 +60,9 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    # Defensive Security Headers Middleware
+    app.add_middleware(SecurityHeadersMiddleware)
+
     # CORS Middleware
     app.add_middleware(
         CORSMiddleware,
@@ -84,6 +88,7 @@ def create_app() -> FastAPI:
             "platform": settings.APP_NAME,
             "version": __version__,
             "phase": "Phase 0 - Engineering Foundation",
+            "release_stage": "Phase 13 - Hardened Production Release",
             "environment": settings.APP_ENV,
             "offline_mode": settings.OFFLINE_MODE_STRICT,
             "endpoints": {

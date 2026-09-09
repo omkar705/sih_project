@@ -1,9 +1,9 @@
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
-[![Status](https://img.shields.io/badge/Phase-5%20Evidence%20Graph%20Completed-brightgreen.svg)](docs/architecture.md)
+[![Status](https://img.shields.io/badge/Release-v1.0.0%20Sealed-brightgreen.svg)](RELEASE.md)
 [![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
 [![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
-[![Tests](https://img.shields.io/badge/Tests-135%20Passed-success.svg)](#10-how-to-run-tests)
+[![Tests](https://img.shields.io/badge/Tests-300%20Platform%20Tests%20Passed-success.svg)](#10-how-to-run-tests)
 [![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
 
 ---
@@ -259,10 +259,10 @@ docker compose down -v
 ## 10. How to Run Tests
 
 ### Authoritative Container Test Execution (Recommended)
-Run the full automated test suite (Phases 0 through 3) inside the authoritative Docker Python 3.12 environment:
+Run the full automated test suite (Phases 0 through 13) inside the authoritative Docker Python 3.12 environment:
 ```bash
-docker exec sih-backend pytest tests/ -v
-# Output: 92 passed in ~18s
+docker exec sih-backend pytest tests/ -v -m "not slow"
+# Output: 300 passed in ~145s
 ```
 
 ### Backend Test Suite (Direct Host)
@@ -321,16 +321,30 @@ To avoid conflicts with existing projects (such as DeepPrep on ports `3000`, `80
 
 ---
 
-## 14. What Is Intentionally NOT Implemented Yet
+## 14. Project Implementation & Release Status (Phases 0–13 Sealed)
 
-To preserve engineering rigor and adhere strictly to Phase boundaries (Phases 0 through 3 are complete), the following components are **intentionally not implemented yet**:
-- [ ] Cross-layer correlation engine (Network IP/Port/Timing <-> Blockchain TXID/Outputs) [Phase 4]
-- [ ] Graph analytics and NetworkX intelligence algorithms (co-spend clustering, fan-out) [Phase 5]
-- [ ] AI/ML anomaly detection models (Isolation Forest) [Phase 6]
-- [ ] Entity clustering algorithms (DBSCAN / K-Means) [Phase 6]
-- [ ] Evidence fusion & investigative priority lead scoring [Phase 7]
-- [ ] Interactive Cytoscape.js link-analysis visualizer & investigation UI [Phase 8]
-- [ ] Full air-gap hardening and deployment audit [Phase 9]
+The platform has completed all 14 engineering phases and is officially frozen under **Release v1.0.0**:
 
-These modules will be implemented systematically across subsequent phases.
+- [x] **Phase 0**: Engineering Foundation, Docker, PostgreSQL, Initial Schemas
+- [x] **Phase 1**: Synthetic Data Generator, Schemas & Integrity Constraints
+- [x] **Phase 2**: Deterministic Ingestion Engine, Adapters, Quarantine & Normalization
+- [x] **Phase 3**: PostgreSQL Persistence, Idempotency & Evidence Provenance
+- [x] **Phase 4**: Cross-Layer Evidence Correlation Engine (P2P Broadcast <-> Blockchain TX)
+- [x] **Phase 5**: Multi-Modal Evidence Graph Projection (NetworkX MultiDiGraph)
+- [x] **Phase 6**: Temporal Dynamics, Velocity Acceleration & Burst Detection
+- [x] **Phase 7**: Closed Behavioral Feature Registry (47 Approved Entity-Scoped Features: 16 IP, 15 TRANSACTION, 16 ADDRESS)
+- [x] **Phase 8**: Unsupervised AI/ML Anomaly Detection Engine (Isolation Forest)
+- [x] **Phase 9**: Multi-Subsystem Investigative Priority Lead Scoring & Explainability
+- [x] **Phase 10**: Advanced Investigation Graph Workspace (Cytoscape.js, Focus Mode, Bounded Paths)
+- [x] **Phase 11**: Formal Case Management Workspace, Investigator Notes & Evidence Attachment
+- [x] **Phase 12**: End-to-End Operational Pipeline & Scientific Validation Harness
+- [x] **Phase 13**: Offline Linux Distribution, Security Hardening & SIH Release Preparation
+
+### Core Documentation Suite
+- **[Operations Manual](docs/operations_manual.md)**: Deployment, air-gapped installation, maintenance, backup/restore.
+- **[SIH Demonstration Runbook](docs/sih_demonstration_runbook.md)**: 10-step evaluator guide for technical judges.
+- **[Threat Model & Security Posture](docs/threat_model_security.md)**: STRIDE analysis, forensic chain of custody, non-attribution safeguards.
+- **[Unified Architecture Reference](docs/architecture_reference.md)**: Comprehensive architectural synthesis.
+- **[Release Notes](RELEASE.md)**: Version 1.0.0 manifest, component matrix, and checksums.
+
 

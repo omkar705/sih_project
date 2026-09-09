@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Python
 __pycache__/
@@ -94,8 +95,14 @@ data/evaluation/manifests/*
 Thumbs.db
 desktop.ini
 
-# Security / Certs
+# Security / Certs / Backups / Releases
 *.pem
 *.key
 *.crt
+certs/*
+!certs/.gitkeep
+backups/*
+!backups/.gitkeep
+dist/
+installation_verification_report.json
 *.cert

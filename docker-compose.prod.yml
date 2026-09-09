@@ -1,0 +1,141 @@
+# ==============================================================================
+# Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
+# Hardened Production Docker Compose Orchestration (Phase 13 Release)
+# SIH 26146 — NTRO
+# ==============================================================================
+
+name: sih-platform-prod
+
+services:
+  # Authoritative Persistent PostgreSQL Database Service
+  postgres:
+    container_name: sih-prod-postgres
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sih_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-sih_intel_db}
+    # Security: Database port is NOT published to host network interfaces in production
+    expose:
+      - "5432"
+    volumes:
+      - sih_pgdata:/var/lib/postgresql/data
+      - ./database/scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sih_user} -d ${POSTGRES_DB:-sih_intel_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - sih-network
+
+  # Authoritative Python 3.12 Backend API Service
+  backend:
+    container_name: sih-prod-backend
+    image: sih-backend:1.0.0
+    restart: always
+    environment:
+      APP_NAME: ${APP_NAME:-Offline-First Bitcoin Investigative Intelligence Platform}
+      APP_ENV: production
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8001
+      API_V1_PREFIX: /api/v1
+      DEBUG: "false"
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3001,http://127.0.0.1:3001}
+      OFFLINE_MODE_STRICT: "true"
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-sih_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB:-sih_intel_db}
+      GEOIP_DATABASE_PATH: /app/data/reference/GeoLite2-City.mmdb
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: json
+    # Security: Backend port is kept internal to sih-network; reverse-proxied by Nginx
+    expose:
+      - "8001"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/api/v1/health/liveness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - sih-network
+
+  # Hardened Nginx Frontend Web Console & Reverse Proxy
+  frontend:
+    container_name: sih-prod-frontend
+    image: sih-frontend:1.0.0
+    restart: always
+    ports:
+      # Host HTTP ingress port for single-node air-gapped demo
+      - "${HOST_FRONTEND_PORT:-3001}:3001"
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3001/ || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - sih-network
+
+volumes:
+  # Isolated named volume for PostgreSQL data persistence
+  sih_pgdata:
+    name: sih_prod_pgdata
+
+networks:
+  # Isolated bridge network for internal communication
+  sih-network:
+    name: sih_prod_network
+    driver: bridge
