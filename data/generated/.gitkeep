@@ -1,0 +1,1 @@
+# This file ensures data/generated directory is tracked in Git without committing dataset payloads.
