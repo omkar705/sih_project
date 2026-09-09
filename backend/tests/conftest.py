@@ -8,12 +8,12 @@ from starlette.testclient import TestClient
 os.environ["APP_ENV"] = "testing"
 os.environ["DEBUG"] = "false"
 os.environ["OFFLINE_MODE_STRICT"] = "true"
-os.environ["DB_HOST"] = "localhost"
-os.environ["DB_PORT"] = "5434"
-os.environ["DB_USER"] = "test_user"
-os.environ["DB_PASSWORD"] = "test_password"
-os.environ["DB_NAME"] = "test_db"
-os.environ["APP_SECRET_KEY"] = "test_secret_key_fixed_length_for_testing_purposes"
+os.environ.setdefault("DB_HOST", "postgres")
+os.environ.setdefault("DB_PORT", "5432")
+os.environ.setdefault("DB_USER", "sih_user")
+os.environ.setdefault("DB_PASSWORD", "sih_secure_dev_password_2026")
+os.environ.setdefault("DB_NAME", "sih_intel_db")
+os.environ.setdefault("APP_SECRET_KEY", "test_secret_key_fixed_length_for_testing_purposes")
 
 from app.main import app
 from app.core.config import get_settings

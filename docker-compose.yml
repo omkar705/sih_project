@@ -59,6 +59,8 @@ services:
     ports:
       # Host port 8001 maps to container 8001 (Avoids DeepPrep 8000)
       - "${HOST_BACKEND_PORT:-8001}:8001"
+    volumes:
+      - ./data:/app/data
     depends_on:
       postgres:
         condition: service_healthy

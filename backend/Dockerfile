@@ -29,9 +29,11 @@ RUN pip install --no-cache-dir -r requirements/test.txt
 # Create non-privileged user for sensitive investigative runtime
 RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser
 
-# Copy application source code and tests
+# Copy application source code, migrations, and tests
 COPY app/ /app/app/
 COPY tests/ /app/tests/
+COPY alembic.ini /app/
+COPY alembic/ /app/alembic/
 COPY pyproject.toml /app/
 
 # Ensure directories for data and permissions
