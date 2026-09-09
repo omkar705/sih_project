@@ -17,7 +17,9 @@ from app.intelligence.schemas import (
     CreatePriorityRunRequest,
     EntityIntelligenceResponse,
     EntityPriorityDetailResponse,
+    EntitySearchResponse,
     GraphNeighborhoodResponse,
+    GraphPathResponse,
     InvestigativeExplanationResponse,
     PrioritiesListResponse,
     PriorityRunResponse,
@@ -159,6 +161,47 @@ def get_entity_timeline(
     """Get chronological event timeline combining observations, transactions, and temporal findings."""
     service = InvestigativeIntelligenceService(db)
     return service.get_entity_timeline(entity_type, entity_id, limit, offset)
+
+
+@router.get(
+    "/paths",
+    response_model=GraphPathResponse,
+    summary="Investigate bounded relationship path between two entities",
+    description="Find deterministic evidence-backed path connecting source and target entities.",
+)
+def get_investigation_path(
+    source_type: str = Query(..., description="Source entity type (IP, TRANSACTION, ADDRESS)"),
+    source_id: str = Query(..., description="Source entity ID"),
+    target_type: str = Query(..., description="Target entity type (IP, TRANSACTION, ADDRESS)"),
+    target_id: str = Query(..., description="Target entity ID"),
+    max_hops: int = Query(4, ge=1, le=6, description="Maximum BFS search depth"),
+    db: Session = Depends(get_db),
+) -> GraphPathResponse:
+    """Find bounded evidence relationship path between two graph entities."""
+    service = InvestigativeIntelligenceService(db)
+    return service.get_graph_path(
+        source_type=source_type,
+        source_id=source_id,
+        target_type=target_type,
+        target_id=target_id,
+        max_hops=max_hops,
+    )
+
+
+@router.get(
+    "/search",
+    response_model=EntitySearchResponse,
+    summary="Fast search across graph entities",
+    description="Search by IP, TXID, or Bitcoin address with deterministic priority enrichment.",
+)
+def search_entities(
+    query: str = Query(..., min_length=1, max_length=128, description="Search term (IP, TXID, or address)"),
+    limit: int = Query(15, ge=1, le=50),
+    db: Session = Depends(get_db),
+) -> EntitySearchResponse:
+    """Deterministic fast search across graph entities."""
+    service = InvestigativeIntelligenceService(db)
+    return service.search_entities(query=query, limit=limit)
 
 
 # =============================================================================

@@ -101,6 +101,14 @@ class GraphNodeItem(BaseModel):
     id: str
     label: str
     type: str  # IP, TRANSACTION, ADDRESS
+    priority_score: Optional[float] = None
+    priority_band: Optional[str] = None
+    anomaly_score: Optional[float] = None
+    anomaly_signal: Optional[bool] = None
+    epistemic_status: str = "OBSERVED"
+    country: Optional[str] = None
+    asn: Optional[str] = None
+    timestamp: Optional[datetime] = None
     attributes: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -113,6 +121,12 @@ class GraphEdgeItem(BaseModel):
     relationship_type: str
     evidence_class: str  # OBSERVED, DERIVED
     weight: float = 1.0
+    timestamp: Optional[datetime] = None
+    correlation_id: Optional[str] = None
+    txid: Optional[str] = None
+    provenance_id: Optional[int] = None
+    epistemic_status: str = "OBSERVED"
+    caveats: Optional[str] = None
     attributes: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -124,6 +138,55 @@ class GraphNeighborhoodResponse(BaseModel):
     hops: int
     nodes: List[GraphNodeItem]
     edges: List[GraphEdgeItem]
+
+
+class GraphPathStep(BaseModel):
+    """Single step in an investigative relationship path."""
+
+    step_number: int
+    from_node_id: str
+    edge_id: str
+    relationship_type: str
+    evidence_class: str
+    to_node_id: str
+
+
+class GraphPathResponse(BaseModel):
+    """Forensic path response between two graph entities."""
+
+    source_type: str
+    source_id: str
+    target_type: str
+    target_id: str
+    found: bool
+    path_length: int
+    nodes: List[GraphNodeItem] = Field(default_factory=list)
+    edges: List[GraphEdgeItem] = Field(default_factory=list)
+    steps: List[GraphPathStep] = Field(default_factory=list)
+    disclaimer: str = (
+        "Observed/derived relationship path. Does not establish legal "
+        "identity, ownership, or criminal culpability."
+    )
+
+
+class EntitySearchItem(BaseModel):
+    """Entity search item for graph search bar."""
+
+    entity_type: str
+    entity_id: str
+    label: str
+    priority_band: Optional[str] = None
+    priority_score: Optional[float] = None
+    has_anomaly: bool = False
+    attributes: Dict[str, Any] = Field(default_factory=dict)
+
+
+class EntitySearchResponse(BaseModel):
+    """Entity search response."""
+
+    query: str
+    results_count: int
+    items: List[EntitySearchItem]
 
 
 class TimelineEventItem(BaseModel):

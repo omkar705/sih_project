@@ -40,7 +40,10 @@ from app.intelligence.repository import InvestigativeRepository
 from app.intelligence.schemas import (
     EntityIntelligenceResponse,
     EntityPriorityDetailResponse,
+    EntitySearchItem,
+    EntitySearchResponse,
     GraphNeighborhoodResponse,
+    GraphPathResponse,
     InvestigativeExplanationResponse,
     PrioritiesListResponse,
     PriorityListItem,
@@ -371,6 +374,35 @@ class InvestigativeIntelligenceService:
             entity_type=entity_type, entity_id=entity_id, hops=safe_hops
         )
         return GraphNeighborhoodResponse(**graph_data)
+
+    def get_graph_path(
+        self,
+        source_type: str,
+        source_id: str,
+        target_type: str,
+        target_id: str,
+        max_hops: int = 4,
+    ) -> GraphPathResponse:
+        """Find bounded shortest relationship path between two graph entities."""
+        safe_hops = min(max(1, max_hops), 6)
+        path_data = self.repo.find_graph_path(
+            source_type=source_type,
+            source_id=source_id,
+            target_type=target_type,
+            target_id=target_id,
+            max_hops=safe_hops,
+        )
+        return GraphPathResponse(**path_data)
+
+    def search_entities(self, query: str, limit: int = 15) -> EntitySearchResponse:
+        """Search entities deterministically across IPs, transactions, and addresses."""
+        safe_limit = min(max(1, limit), 50)
+        items = self.repo.search_entities(query=query, limit=safe_limit)
+        return EntitySearchResponse(
+            query=query,
+            results_count=len(items),
+            items=[EntitySearchItem(**item) for item in items],
+        )
 
     def list_runs(
         self, limit: int = 50, offset: int = 0

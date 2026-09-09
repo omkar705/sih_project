@@ -25,6 +25,7 @@ from app.db.models.blockchain import (
     TransactionInputModel,
     TransactionOutputModel,
 )
+from app.db.models.unified import UnifiedObservationModel
 from app.db.models.correlation import (
     CorrelationEvidenceLinkModel,
     CorrelationRunModel,
@@ -651,36 +652,39 @@ class InvestigativeRepository:
 
         return total, paged_events
 
-    def fetch_entity_graph_neighborhood(
-        self, entity_type: str, entity_id: str, hops: int = 1
-    ) -> Dict[str, Any]:
-        """Fetch structured graph neighborhood (nodes and edges) for Phase 10 visualization."""
-        nodes: Dict[str, Dict[str, Any]] = {}
-        edges: List[Dict[str, Any]] = []
-        e_type = entity_type.strip().upper()
-        e_id = entity_id.strip()
+    def _fetch_1hop_connections(
+        self,
+        e_type: str,
+        e_id: str,
+        nodes: Dict[str, Dict[str, Any]],
+        edges: Dict[str, Dict[str, Any]],
+    ) -> List[Tuple[str, str]]:
+        """Fetch 1-hop connections for an entity, updating nodes and edges in-place.
 
-        # Root node
-        nodes[e_id] = {
-            "id": e_id,
-            "label": f"{e_type}:{e_id[:16]}..." if len(e_id) > 16 else f"{e_type}:{e_id}",
-            "type": e_type,
-            "attributes": {"is_target": True},
-        }
+        Returns newly discovered (entity_type, entity_id) pairs.
+        """
+        new_entities: List[Tuple[str, str]] = []
 
-        # 1. IP Neighborhood via Correlations
         if e_type == "IP":
+            clean_ip = e_id.replace("ip:", "").strip()
+            # 1. Correlations where IP is source or target
             corr_stmt = (
                 select(EvidenceCorrelationModel)
                 .where(
                     or_(
                         and_(
                             EvidenceCorrelationModel.source_entity_type == "IP",
-                            EvidenceCorrelationModel.source_entity_id == e_id,
+                            or_(
+                                EvidenceCorrelationModel.source_entity_id == e_id,
+                                EvidenceCorrelationModel.source_entity_id == clean_ip,
+                            ),
                         ),
                         and_(
                             EvidenceCorrelationModel.target_entity_type == "IP",
-                            EvidenceCorrelationModel.target_entity_id == e_id,
+                            or_(
+                                EvidenceCorrelationModel.target_entity_id == e_id,
+                                EvidenceCorrelationModel.target_entity_id == clean_ip,
+                            ),
                         ),
                     )
                 )
@@ -689,34 +693,82 @@ class InvestigativeRepository:
             for c in self.db.execute(corr_stmt).scalars().all():
                 other_type = (
                     c.target_entity_type
-                    if c.source_entity_id == e_id
+                    if c.source_entity_id in (e_id, clean_ip)
                     else c.source_entity_type
                 )
                 other_id = (
                     c.target_entity_id
-                    if c.source_entity_id == e_id
+                    if c.source_entity_id in (e_id, clean_ip)
                     else c.source_entity_id
                 )
+                if other_id not in nodes:
+                    nodes[other_id] = {
+                        "id": other_id,
+                        "label": f"{other_type}:{other_id[:16]}..." if len(other_id) > 16 else f"{other_type}:{other_id}",
+                        "type": other_type,
+                        "epistemic_status": "OBSERVED" if c.evidence_class == "OBSERVED" else "DERIVED",
+                        "attributes": {},
+                    }
+                    new_entities.append((other_type, other_id))
 
-                nodes[other_id] = {
-                    "id": other_id,
-                    "label": f"{other_type}:{other_id[:16]}...",
-                    "type": other_type,
-                    "attributes": {},
-                }
-                edges.append(
-                    {
-                        "id": f"corr_{c.id}",
+                edge_id = f"corr_{c.id}"
+                if edge_id not in edges:
+                    edges[edge_id] = {
+                        "id": edge_id,
                         "source": c.source_entity_id,
                         "target": c.target_entity_id,
                         "relationship_type": c.correlation_type,
                         "evidence_class": c.evidence_class,
                         "weight": 1.0,
+                        "correlation_id": str(c.id),
+                        "epistemic_status": "OBSERVED" if c.evidence_class == "OBSERVED" else "DERIVED",
+                        "caveats": "Network co-observation; does not establish transaction origin or criminal association.",
                         "attributes": {"semantics": c.relationship_semantics},
                     }
-                )
 
-        # 2. ADDRESS Neighborhood via Transactions
+            # 2. Direct network observations linking IP to TX
+            net_stmt = (
+                select(NetworkObservationModel)
+                .where(
+                    or_(
+                        NetworkObservationModel.src_ip == clean_ip,
+                        NetworkObservationModel.dst_ip == clean_ip,
+                    )
+                )
+                .limit(30)
+            )
+            for net in self.db.execute(net_stmt).scalars().all():
+                if net.txid:
+                    tx_id = str(net.txid).strip()
+                    if tx_id not in nodes:
+                        nodes[tx_id] = {
+                            "id": tx_id,
+                            "label": f"TX:{tx_id[:12]}...",
+                            "type": "TRANSACTION",
+                            "epistemic_status": "OBSERVED",
+                            "timestamp": net.observation_timestamp,
+                            "attributes": {},
+                        }
+                        new_entities.append(("TRANSACTION", tx_id))
+                    edge_id = f"net_obs_{net.id}_{e_id}_{tx_id}"
+                    if edge_id not in edges:
+                        edges[edge_id] = {
+                            "id": edge_id,
+                            "source": e_id,
+                            "target": tx_id,
+                            "relationship_type": "NETWORK_OBSERVED_TRANSACTION",
+                            "evidence_class": "OBSERVED",
+                            "weight": 1.0,
+                            "timestamp": net.observation_timestamp,
+                            "txid": tx_id,
+                            "epistemic_status": "OBSERVED",
+                            "caveats": "Network observation; does not establish transaction origin or control.",
+                            "attributes": {
+                                "asn": net.asn,
+                                "country": str(net.geo_country).strip(),
+                            },
+                        }
+
         elif e_type == "ADDRESS":
             addr_stmt = (
                 select(AddressTransactionModel)
@@ -725,26 +777,33 @@ class InvestigativeRepository:
             )
             for at in self.db.execute(addr_stmt).scalars().all():
                 tx_id = at.txid
-                nodes[tx_id] = {
-                    "id": tx_id,
-                    "label": f"TX:{tx_id[:12]}...",
-                    "type": "TRANSACTION",
-                    "attributes": {},
-                }
-                edges.append(
-                    {
-                        "id": f"addr_tx_{at.address}_{tx_id}",
+                if tx_id not in nodes:
+                    nodes[tx_id] = {
+                        "id": tx_id,
+                        "label": f"TX:{tx_id[:12]}...",
+                        "type": "TRANSACTION",
+                        "epistemic_status": "OBSERVED",
+                        "attributes": {},
+                    }
+                    new_entities.append(("TRANSACTION", tx_id))
+
+                edge_id = f"addr_tx_{at.address}_{tx_id}_{at.direction}"
+                if edge_id not in edges:
+                    edges[edge_id] = {
+                        "id": edge_id,
                         "source": e_id if at.direction == "sent" else tx_id,
                         "target": tx_id if at.direction == "sent" else e_id,
                         "relationship_type": f"TX_{at.direction.upper()}",
                         "evidence_class": "OBSERVED",
                         "weight": float(at.amount_satoshis) / 1e8 if at.amount_satoshis else 1.0,
-                        "attributes": {"amount_satoshis": at.amount_satoshis},
+                        "txid": tx_id,
+                        "epistemic_status": "OBSERVED",
+                        "caveats": "Blockchain transaction output/input association.",
+                        "attributes": {"amount_satoshis": at.amount_satoshis, "direction": at.direction},
                     }
-                )
 
-        # 3. TRANSACTION Neighborhood via Inputs/Outputs
         elif e_type == "TRANSACTION":
+            # Inputs
             in_stmt = (
                 select(TransactionInputModel)
                 .where(TransactionInputModel.txid == e_id)
@@ -752,24 +811,33 @@ class InvestigativeRepository:
             )
             for ti in self.db.execute(in_stmt).scalars().all():
                 prev_tx = ti.prev_txid
-                nodes[prev_tx] = {
-                    "id": prev_tx,
-                    "label": f"TX:{prev_tx[:12]}...",
-                    "type": "TRANSACTION",
-                    "attributes": {},
-                }
-                edges.append(
-                    {
-                        "id": f"in_{e_id}_{ti.input_index}",
-                        "source": prev_tx,
-                        "target": e_id,
-                        "relationship_type": "SPENDS_OUTPUT",
-                        "evidence_class": "OBSERVED",
-                        "weight": 1.0,
-                        "attributes": {"input_index": ti.input_index},
+                if prev_tx and prev_tx not in nodes:
+                    nodes[prev_tx] = {
+                        "id": prev_tx,
+                        "label": f"TX:{prev_tx[:12]}...",
+                        "type": "TRANSACTION",
+                        "epistemic_status": "OBSERVED",
+                        "attributes": {},
                     }
-                )
+                    new_entities.append(("TRANSACTION", prev_tx))
 
+                if prev_tx:
+                    edge_id = f"in_{e_id}_{ti.input_index}"
+                    if edge_id not in edges:
+                        edges[edge_id] = {
+                            "id": edge_id,
+                            "source": prev_tx,
+                            "target": e_id,
+                            "relationship_type": "SPENDS_OUTPUT",
+                            "evidence_class": "OBSERVED",
+                            "weight": 1.0,
+                            "txid": e_id,
+                            "epistemic_status": "OBSERVED",
+                            "caveats": "Confirmed on-chain UTXO spend.",
+                            "attributes": {"input_index": ti.input_index},
+                        }
+
+            # Outputs
             out_stmt = (
                 select(TransactionOutputModel)
                 .where(TransactionOutputModel.txid == e_id)
@@ -778,28 +846,438 @@ class InvestigativeRepository:
             for to in self.db.execute(out_stmt).scalars().all():
                 if to.script_address:
                     addr_id = to.script_address
-                    nodes[addr_id] = {
-                        "id": addr_id,
-                        "label": f"ADDR:{addr_id[:12]}...",
-                        "type": "ADDRESS",
-                        "attributes": {},
-                    }
-                    edges.append(
-                        {
-                            "id": f"out_{e_id}_{to.output_index}",
+                    if addr_id not in nodes:
+                        nodes[addr_id] = {
+                            "id": addr_id,
+                            "label": f"ADDR:{addr_id[:12]}...",
+                            "type": "ADDRESS",
+                            "epistemic_status": "OBSERVED",
+                            "attributes": {},
+                        }
+                        new_entities.append(("ADDRESS", addr_id))
+
+                    edge_id = f"out_{e_id}_{to.output_index}"
+                    if edge_id not in edges:
+                        edges[edge_id] = {
+                            "id": edge_id,
                             "source": e_id,
                             "target": addr_id,
                             "relationship_type": "CREATES_OUTPUT",
                             "evidence_class": "OBSERVED",
                             "weight": float(to.value_satoshis) / 1e8 if to.value_satoshis else 1.0,
-                            "attributes": {"value_satoshis": to.value_satoshis},
+                            "txid": e_id,
+                            "epistemic_status": "OBSERVED",
+                            "caveats": "Confirmed on-chain UTXO creation.",
+                            "attributes": {"value_satoshis": to.value_satoshis, "output_index": to.output_index},
                         }
+
+            # Connected network observations for this transaction
+            net_stmt = (
+                select(NetworkObservationModel)
+                .where(NetworkObservationModel.txid == e_id)
+                .limit(20)
+            )
+            for net in self.db.execute(net_stmt).scalars().all():
+                ip_addr = str(net.src_ip).strip()
+                if ip_addr not in nodes:
+                    nodes[ip_addr] = {
+                        "id": ip_addr,
+                        "label": f"IP:{ip_addr}",
+                        "type": "IP",
+                        "epistemic_status": "OBSERVED",
+                        "country": str(net.geo_country).strip(),
+                        "asn": str(net.asn),
+                        "timestamp": net.observation_timestamp,
+                        "attributes": {},
+                    }
+                    new_entities.append(("IP", ip_addr))
+
+                edge_id = f"net_obs_{net.id}_{ip_addr}_{e_id}"
+                if edge_id not in edges:
+                    edges[edge_id] = {
+                        "id": edge_id,
+                        "source": ip_addr,
+                        "target": e_id,
+                        "relationship_type": "NETWORK_OBSERVED_TRANSACTION",
+                        "evidence_class": "OBSERVED",
+                        "weight": 1.0,
+                        "timestamp": net.observation_timestamp,
+                        "txid": e_id,
+                        "epistemic_status": "OBSERVED",
+                        "caveats": "Network observation; does not establish transaction origin or control.",
+                        "attributes": {"asn": net.asn, "country": str(net.geo_country).strip()},
+                    }
+
+        return new_entities
+
+    def fetch_entity_graph_neighborhood(
+        self, entity_type: str, entity_id: str, hops: int = 1
+    ) -> Dict[str, Any]:
+        """Fetch structured graph neighborhood (nodes and edges) for Phase 10 visualization.
+
+        Supports bounded 1-hop and 2-hop progressive expansion with priority and ML anomaly
+        enrichment, preserving forensic evidence classification.
+        """
+        nodes: Dict[str, Dict[str, Any]] = {}
+        edges: Dict[str, Dict[str, Any]] = {}
+        e_type = entity_type.strip().upper()
+        e_id = entity_id.strip()
+
+        # Root node
+        nodes[e_id] = {
+            "id": e_id,
+            "label": f"{e_type}:{e_id[:16]}..." if len(e_id) > 16 else f"{e_type}:{e_id}",
+            "type": e_type,
+            "epistemic_status": "OBSERVED",
+            "attributes": {"is_target": True},
+        }
+
+        # 1. Fetch Hop 1 connections
+        hop1_new = self._fetch_1hop_connections(e_type, e_id, nodes, edges)
+
+        # 2. Fetch Hop 2 connections if requested (bounded to up to 10 entities)
+        if hops >= 2:
+            for cand_type, cand_id in hop1_new[:10]:
+                self._fetch_1hop_connections(cand_type, cand_id, nodes, edges)
+
+        # 3. Metadata Enrichment for all collected nodes
+        node_ids = list(nodes.keys())
+        if node_ids:
+            # Generate prefix variants to match priority/ML records robustly
+            query_ids = set(node_ids)
+            for nid in node_ids:
+                raw = nid.split(":", 1)[-1]
+                query_ids.add(raw)
+                query_ids.add(f"ip:{raw}")
+                query_ids.add(f"tx:{raw}")
+                query_ids.add(f"address:{raw}")
+
+            # 3a. Priority evaluation enrichment
+            p_stmt = (
+                select(InvestigativePriorityModel)
+                .where(InvestigativePriorityModel.entity_id.in_(list(query_ids)))
+            )
+            for p in self.db.execute(p_stmt).scalars().all():
+                raw_p = p.entity_id.split(":", 1)[-1]
+                matched_keys = [k for k in nodes if k == p.entity_id or k == raw_p or k.split(":", 1)[-1] == raw_p]
+                for mk in matched_keys:
+                    nodes[mk]["priority_score"] = float(p.priority_score)
+                    nodes[mk]["priority_band"] = p.priority_band
+
+            # 3b. ML Anomaly enrichment
+            ml_stmt = (
+                select(MLAnomalyResultModel)
+                .where(MLAnomalyResultModel.entity_id.in_(list(query_ids)))
+            )
+            for ml in self.db.execute(ml_stmt).scalars().all():
+                raw_ml = ml.entity_id.split(":", 1)[-1]
+                matched_keys = [k for k in nodes if k == ml.entity_id or k == raw_ml or k.split(":", 1)[-1] == raw_ml]
+                for mk in matched_keys:
+                    nodes[mk]["anomaly_score"] = (
+                        float(ml.anomaly_score) if ml.anomaly_score is not None else None
                     )
+                    nodes[mk]["anomaly_signal"] = bool(ml.is_anomaly)
+
+            # 3c. IP geolocation / ASN enrichment
+            ip_ids = [nid.replace("ip:", "").strip() for nid, n in nodes.items() if n["type"] == "IP"]
+            if ip_ids:
+                net_meta = (
+                    select(
+                        NetworkObservationModel.src_ip,
+                        NetworkObservationModel.geo_country,
+                        NetworkObservationModel.asn,
+                    )
+                    .where(NetworkObservationModel.src_ip.in_(ip_ids))
+                    .limit(50)
+                )
+                for ip_row in self.db.execute(net_meta).all():
+                    clean_ip_str = str(ip_row[0]).strip()
+                    matched_key = None
+                    if clean_ip_str in nodes:
+                        matched_key = clean_ip_str
+                    elif f"ip:{clean_ip_str}" in nodes:
+                        matched_key = f"ip:{clean_ip_str}"
+                    if matched_key:
+                        if not nodes[matched_key].get("country"):
+                            nodes[matched_key]["country"] = str(ip_row[1]).strip()
+                        if not nodes[matched_key].get("asn"):
+                            nodes[matched_key]["asn"] = str(ip_row[2])
+
+            # 3d. Transaction timestamps and BTC totals
+            tx_ids = [nid for nid, n in nodes.items() if n["type"] == "TRANSACTION"]
+            if tx_ids:
+                tx_meta = (
+                    select(BlockchainTransactionModel)
+                    .where(BlockchainTransactionModel.txid.in_(tx_ids))
+                )
+                for tx_row in self.db.execute(tx_meta).scalars().all():
+                    if tx_row.txid in nodes:
+                        nodes[tx_row.txid]["timestamp"] = tx_row.block_timestamp
+                        nodes[tx_row.txid]["attributes"]["fee_btc"] = (
+                            float(tx_row.fee_btc) if tx_row.fee_btc else None
+                        )
+                        nodes[tx_row.txid]["attributes"]["total_input_btc"] = (
+                            float(tx_row.total_input_btc) if tx_row.total_input_btc else None
+                        )
+                        nodes[tx_row.txid]["attributes"]["total_output_btc"] = (
+                            float(tx_row.total_output_btc) if tx_row.total_output_btc else None
+                        )
+                        nodes[tx_row.txid]["attributes"]["input_count"] = tx_row.input_count
+                        nodes[tx_row.txid]["attributes"]["output_count"] = tx_row.output_count
+
+            # 3e. Address metadata
+            addr_ids = [nid for nid, n in nodes.items() if n["type"] == "ADDRESS"]
+            if addr_ids:
+                addr_meta = (
+                    select(BlockchainAddressModel)
+                    .where(BlockchainAddressModel.address.in_(addr_ids))
+                )
+                for addr_row in self.db.execute(addr_meta).scalars().all():
+                    if addr_row.address in nodes:
+                        nodes[addr_row.address]["attributes"]["address_type"] = (
+                            addr_row.address_type
+                        )
+                        nodes[addr_row.address]["attributes"]["tx_count"] = (
+                            addr_row.tx_count
+                        )
 
         return {
             "entity_type": e_type,
             "entity_id": e_id,
             "hops": hops,
             "nodes": list(nodes.values()),
-            "edges": edges,
+            "edges": list(edges.values()),
         }
+
+    def find_graph_path(
+        self,
+        source_type: str,
+        source_id: str,
+        target_type: str,
+        target_id: str,
+        max_hops: int = 4,
+    ) -> Dict[str, Any]:
+        """Bounded BFS shortest-path investigation between two graph entities."""
+        s_type = source_type.strip().upper()
+        s_id = source_id.strip()
+        t_type = target_type.strip().upper()
+        t_id = target_id.strip()
+
+        if s_id == t_id:
+            root_node = {
+                "id": s_id,
+                "label": f"{s_type}:{s_id[:16]}...",
+                "type": s_type,
+                "epistemic_status": "OBSERVED",
+                "attributes": {},
+            }
+            return {
+                "source_type": s_type,
+                "source_id": s_id,
+                "target_type": t_type,
+                "target_id": t_id,
+                "found": True,
+                "path_length": 0,
+                "nodes": [root_node],
+                "edges": [],
+                "steps": [],
+                "disclaimer": "Observed/derived relationship path. Does not establish legal identity, ownership, or criminal culpability.",
+            }
+
+        # BFS queue: (current_type, current_id, path_nodes_ids, path_edges)
+        visited = {s_id}
+        queue: List[Tuple[str, str, List[str], List[Dict[str, Any]]]] = [
+            (s_type, s_id, [s_id], [])
+        ]
+
+        found_path_nodes_ids: Optional[List[str]] = None
+        found_path_edges: Optional[List[Dict[str, Any]]] = None
+
+        while queue:
+            curr_type, curr_id, curr_path_ids, curr_edges = queue.pop(0)
+
+            if len(curr_path_ids) - 1 >= max_hops:
+                continue
+
+            temp_nodes: Dict[str, Dict[str, Any]] = {}
+            temp_edges: Dict[str, Dict[str, Any]] = {}
+            neighbors = self._fetch_1hop_connections(
+                curr_type, curr_id, temp_nodes, temp_edges
+            )
+
+            for next_type, next_id in neighbors:
+                # Find the connecting edge
+                connecting_edge = None
+                for e in temp_edges.values():
+                    if (e["source"] == curr_id and e["target"] == next_id) or (
+                        e["source"] == next_id and e["target"] == curr_id
+                    ):
+                        connecting_edge = e
+                        break
+
+                new_edges_list = list(curr_edges)
+                if connecting_edge:
+                    new_edges_list.append(connecting_edge)
+
+                new_path_ids = curr_path_ids + [next_id]
+
+                if next_id == t_id:
+                    found_path_nodes_ids = new_path_ids
+                    found_path_edges = new_edges_list
+                    break
+
+                if next_id not in visited and len(new_path_ids) <= max_hops:
+                    visited.add(next_id)
+                    queue.append((next_type, next_id, new_path_ids, new_edges_list))
+
+            if found_path_nodes_ids is not None:
+                break
+
+        if not found_path_nodes_ids or found_path_edges is None:
+            return {
+                "source_type": s_type,
+                "source_id": s_id,
+                "target_type": t_type,
+                "target_id": t_id,
+                "found": False,
+                "path_length": 0,
+                "nodes": [],
+                "edges": [],
+                "steps": [],
+                "disclaimer": "Observed/derived relationship path. Does not establish legal identity, ownership, or criminal culpability.",
+            }
+
+        # Build path nodes
+        path_nodes: List[Dict[str, Any]] = []
+        for nid in found_path_nodes_ids:
+            ntype = "IP" if ("." in nid or ":" in nid) else ("TRANSACTION" if len(nid) == 64 else "ADDRESS")
+            path_nodes.append({
+                "id": nid,
+                "label": f"{ntype}:{nid[:16]}...",
+                "type": ntype,
+                "epistemic_status": "OBSERVED",
+                "attributes": {},
+            })
+
+        # Build steps
+        steps: List[Dict[str, Any]] = []
+        for i, edge in enumerate(found_path_edges):
+            steps.append({
+                "step_number": i + 1,
+                "from_node_id": edge["source"],
+                "edge_id": edge["id"],
+                "relationship_type": edge["relationship_type"],
+                "evidence_class": edge["evidence_class"],
+                "to_node_id": edge["target"],
+            })
+
+        return {
+            "source_type": s_type,
+            "source_id": s_id,
+            "target_type": t_type,
+            "target_id": t_id,
+            "found": True,
+            "path_length": len(found_path_edges),
+            "nodes": path_nodes,
+            "edges": found_path_edges,
+            "steps": steps,
+            "disclaimer": "Observed/derived relationship path. Does not establish legal identity, ownership, or criminal culpability.",
+        }
+
+    def search_entities(self, query: str, limit: int = 15) -> List[Dict[str, Any]]:
+        """Fast deterministic entity search across IPs, TXs, and Addresses."""
+        clean_q = query.strip()
+        if not clean_q:
+            return []
+
+        results: List[Dict[str, Any]] = []
+        seen_ids = set()
+
+        # 1. Search IPs
+        ip_stmt = (
+            select(NetworkObservationModel.src_ip)
+            .distinct()
+            .limit(limit * 2)
+        )
+        for row in self.db.execute(ip_stmt).all():
+            ip_val = str(row[0]).strip()
+            if clean_q.lower() in ip_val.lower() and ip_val not in seen_ids:
+                seen_ids.add(ip_val)
+                results.append({
+                    "entity_type": "IP",
+                    "entity_id": ip_val,
+                    "label": f"IP: {ip_val}",
+                    "attributes": {},
+                })
+                if len(results) >= limit:
+                    break
+
+        # 2. Search Transactions
+        tx_stmt = (
+            select(BlockchainTransactionModel.txid)
+            .where(BlockchainTransactionModel.txid.ilike(f"%{clean_q}%"))
+            .limit(limit)
+        )
+        for row in self.db.execute(tx_stmt).all():
+            tx_val = row[0]
+            if tx_val not in seen_ids:
+                seen_ids.add(tx_val)
+                results.append({
+                    "entity_type": "TRANSACTION",
+                    "entity_id": tx_val,
+                    "label": f"TX: {tx_val[:16]}...",
+                    "attributes": {},
+                })
+
+        # 3. Search Addresses
+        addr_stmt = (
+            select(BlockchainAddressModel.address)
+            .where(BlockchainAddressModel.address.ilike(f"%{clean_q}%"))
+            .limit(limit)
+        )
+        for row in self.db.execute(addr_stmt).all():
+            addr_val = row[0]
+            if addr_val not in seen_ids:
+                seen_ids.add(addr_val)
+                results.append({
+                    "entity_type": "ADDRESS",
+                    "entity_id": addr_val,
+                    "label": f"ADDR: {addr_val[:16]}...",
+                    "attributes": {},
+                })
+
+        # Enrich results with priority and anomaly flags
+        if results:
+            e_ids = [r["entity_id"] for r in results]
+            query_ids = set(e_ids)
+            for eid in e_ids:
+                raw = eid.split(":", 1)[-1]
+                query_ids.add(raw)
+                query_ids.add(f"ip:{raw}")
+                query_ids.add(f"tx:{raw}")
+                query_ids.add(f"address:{raw}")
+
+            p_stmt = (
+                select(InvestigativePriorityModel)
+                .where(InvestigativePriorityModel.entity_id.in_(list(query_ids)))
+            )
+            for p in self.db.execute(p_stmt).scalars().all():
+                raw_p = p.entity_id.split(":", 1)[-1]
+                for r in results:
+                    raw_r = r["entity_id"].split(":", 1)[-1]
+                    if r["entity_id"] == p.entity_id or raw_r == raw_p:
+                        r["priority_band"] = p.priority_band
+                        r["priority_score"] = float(p.priority_score)
+
+            ml_stmt = (
+                select(MLAnomalyResultModel.entity_id, MLAnomalyResultModel.is_anomaly)
+                .where(MLAnomalyResultModel.entity_id.in_(list(query_ids)))
+            )
+            for ml_row in self.db.execute(ml_stmt).all():
+                raw_ml = ml_row[0].split(":", 1)[-1]
+                for r in results:
+                    raw_r = r["entity_id"].split(":", 1)[-1]
+                    if r["entity_id"] == ml_row[0] or raw_r == raw_ml:
+                        r["has_anomaly"] = bool(ml_row[1])
+
+        return results[:limit]
