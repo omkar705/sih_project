@@ -95,6 +95,7 @@ def extract_address_features(
                 supporting_prov_ids.add(int(pid))
 
     # 4. Graph Metrics (Read-only from Phase 5 projection)
+    supporting_corr_ids: set[str] = set()
     graph_degree = 0
     graph_in_degree = 0
     graph_out_degree = 0
@@ -137,7 +138,6 @@ def extract_address_features(
                 supporting_corr_ids.add(str(cid).strip())
 
     # 5. Correlations (Phase 4)
-    supporting_corr_ids: set[str] = set()
     for c in correlations:
         cid = c.get("correlation_id")
         if cid:

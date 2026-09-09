@@ -89,6 +89,7 @@ def extract_ip_features(
                 interval_std = None
 
     # 2. Graph Metrics (Read-only from Phase 5 projection)
+    supporting_corr_ids: set[str] = set()
     graph_degree = 0
     neighbor_count = 0
     observed_edge_ratio = 0.0
@@ -132,7 +133,6 @@ def extract_ip_features(
             observed_edge_ratio = float(observed_edges / graph_degree)
 
     # 3. Correlations (Phase 4)
-    supporting_corr_ids: set[str] = set()
     for c in correlations:
         cid = c.get("correlation_id")
         if cid:

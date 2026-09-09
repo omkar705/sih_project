@@ -73,6 +73,12 @@ data/reference/*
 !data/reference/.gitkeep
 data/models/*.joblib
 !data/models/.gitkeep
+data/evaluation/runs/*
+!data/evaluation/runs/.gitkeep
+data/evaluation/reports/*
+!data/evaluation/reports/.gitkeep
+data/evaluation/manifests/*
+!data/evaluation/manifests/.gitkeep
 
 # IDEs & Editors
 .idea/
