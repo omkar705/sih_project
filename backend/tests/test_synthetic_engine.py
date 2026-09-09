@@ -109,9 +109,9 @@ def test_schema_completeness(minimal_config):
     result = generate_dataset(minimal_config)
     out_dir = minimal_config.output_dir
 
-    # 1. Transactions schema
+    # 1. Transactions schema (canonical analytical table - no scenario_id)
     tx_df = pd.read_csv(os.path.join(out_dir, "transactions.csv"))
-    expected_tx_cols = {"txid", "timestamp", "fee", "total_input", "total_output", "input_count", "output_count", "script_type", "scenario_id"}
+    expected_tx_cols = {"txid", "timestamp", "fee", "total_input", "total_output", "input_count", "output_count", "script_type"}
     assert expected_tx_cols.issubset(set(tx_df.columns))
 
     # 2. Inputs schema
@@ -124,7 +124,7 @@ def test_schema_completeness(minimal_config):
     expected_out_cols = {"txid", "output_index", "address", "amount", "amount_satoshis", "script_type"}
     assert expected_out_cols.issubset(set(out_df.columns))
 
-    # 4. Network Observations schema
+    # 4. Network Observations schema (canonical analytical table - no scenario_id)
     net_df = pd.read_csv(os.path.join(out_dir, "network_observations.csv"))
     expected_net_cols = {"observation_id", "timestamp", "src_ip", "dst_ip", "src_port", "dst_port", "txid", "geo_country", "asn"}
     assert expected_net_cols.issubset(set(net_df.columns))
@@ -195,32 +195,43 @@ def test_valid_timestamps(minimal_config):
 
 
 def test_ground_truth_separation(minimal_config):
-    """Test 8: Verify ground truth is stored separately and never included in analytical observation CSVs."""
+    """Test 8: Verify ground truth is stored separately and never leaked into ANY analytical observation CSV."""
     generate_dataset(minimal_config)
     out_dir = minimal_config.output_dir
 
-    # Ground truth file must exist and contain records
+    # Ground truth file must exist and contain records with labels
     gt_file = os.path.join(out_dir, "ground_truth.csv")
     assert os.path.exists(gt_file)
     gt_df = pd.read_csv(gt_file)
     assert len(gt_df) > 0
-    assert "behavioral_label" in gt_df.columns
+    assert "scenario_id" in gt_df.columns
     assert "scenario_category" in gt_df.columns
+    assert "behavioral_label" in gt_df.columns
     assert "rationale" in gt_df.columns
 
-    # Analytical observation files must NOT contain ground truth label columns
-    forbidden_cols = {"scenario_category", "behavioral_label", "rationale", "ground_truth"}
-    for fname in ["observations.csv", "network_observations.csv", "transactions.csv"]:
-        df = pd.read_csv(os.path.join(out_dir, fname))
-        overlap = set(df.columns).intersection(forbidden_cols)
-        assert len(overlap) == 0, f"Forbidden ground truth columns leaked into {fname}: {overlap}"
+    # ALL analytical CSV tables must be strictly free of ANY ground-truth simulation fields
+    forbidden_cols = {"scenario_id", "scenario_category", "behavioral_label", "rationale", "ground_truth"}
+    analytical_files = [
+        "transactions.csv",
+        "transaction_inputs.csv",
+        "transaction_outputs.csv",
+        "network_observations.csv",
+        "addresses.csv",
+        "observations.csv",
+    ]
+    for fname in analytical_files:
+        p = os.path.join(out_dir, fname)
+        assert os.path.exists(p), f"Missing analytical file: {fname}"
+        df = pd.read_csv(p)
+        leaked = set(df.columns).intersection(forbidden_cols)
+        assert len(leaked) == 0, f"CRITICAL: Forbidden ground truth fields leaked into '{fname}': {leaked}"
 
 
 def test_scenario_diversity(minimal_config):
-    """Test 9: Verify all 11 required behavioral scenarios are generated."""
+    """Test 9: Verify all 11 required behavioral scenarios are generated and cataloged in ground truth."""
     generate_dataset(minimal_config)
-    tx_df = pd.read_csv(os.path.join(minimal_config.output_dir, "transactions.csv"))
-    scenarios_in_data = set(tx_df["scenario_id"].unique())
+    gt_df = pd.read_csv(os.path.join(minimal_config.output_dir, "ground_truth.csv"))
+    scenarios_in_data = set(gt_df["scenario_id"].unique())
 
     expected_scenarios = {
         "normal_low_frequency",
@@ -307,3 +318,141 @@ def test_strict_offline_operation(tmp_path, monkeypatch):
 
     assert result["validation_status"]["status"] == "PASSED"
     assert os.path.exists(os.path.join(out_dir, "observations.csv"))
+
+
+def test_observations_derived_from_canonical_tables(minimal_config):
+    """Test 13: Verify observations.csv is derived faithfully field-by-field from canonical normalized CSV tables."""
+    generate_dataset(minimal_config)
+    out_dir = minimal_config.output_dir
+
+    tx_df = pd.read_csv(os.path.join(out_dir, "transactions.csv"))
+    in_df = pd.read_csv(os.path.join(out_dir, "transaction_inputs.csv"))
+    out_df = pd.read_csv(os.path.join(out_dir, "transaction_outputs.csv"))
+    net_df = pd.read_csv(os.path.join(out_dir, "network_observations.csv"))
+    actual_obs_df = pd.read_csv(os.path.join(out_dir, "observations.csv"), keep_default_na=False)
+
+    # 1. Build lookup tables directly from the canonical CSVs on disk
+    tx_lookup = {row["txid"]: row for _, row in tx_df.iterrows()}
+
+    inputs_by_tx = {}
+    sorted_in_df = in_df.sort_values(by=["txid", "input_index"])
+    for _, in_row in sorted_in_df.iterrows():
+        inputs_by_tx.setdefault(in_row["txid"], []).append(str(in_row["address"]))
+
+    outputs_by_tx = {}
+    amounts_by_tx = {}
+    sorted_out_df = out_df.sort_values(by=["txid", "output_index"])
+    for _, out_row in sorted_out_df.iterrows():
+        outputs_by_tx.setdefault(out_row["txid"], []).append(str(out_row["address"]))
+        amounts_by_tx.setdefault(out_row["txid"], []).append(str(out_row["amount"]))
+
+    # 2. Reconstruct expected projection/join from network_observations and canonical tables
+    expected_rows = []
+    for _, net_row in net_df.iterrows():
+        obs_id = net_row["observation_id"]
+        ts = net_row["timestamp"]
+        src_ip = net_row["src_ip"]
+        dst_ip = net_row["dst_ip"]
+        src_port = int(net_row["src_port"])
+        dst_port = int(net_row["dst_port"])
+        geo = net_row["geo_country"]
+        asn = int(net_row["asn"])
+        txid = net_row["txid"]
+
+        if pd.notna(txid) and str(txid) != "" and str(txid) in tx_lookup:
+            tx = tx_lookup[str(txid)]
+            in_addrs = ";".join(inputs_by_tx.get(str(txid), []))
+            out_addrs = ";".join(outputs_by_tx.get(str(txid), []))
+            amounts_str = ";".join(amounts_by_tx.get(str(txid), []))
+            expected_rows.append({
+                "observation_id": obs_id,
+                "timestamp": ts,
+                "src_ip": src_ip,
+                "dst_ip": dst_ip,
+                "src_port": src_port,
+                "dst_port": dst_port,
+                "txid": str(txid),
+                "input_addresses": in_addrs,
+                "output_addresses": out_addrs,
+                "amounts": amounts_str,
+                "total_amount": float(tx["total_output"]),
+                "fee": float(tx["fee"]),
+                "script_type": str(tx["script_type"]),
+                "geo_country": geo,
+                "asn": asn,
+                "observation_type": "blockchain_linked_relay",
+            })
+        else:
+            expected_rows.append({
+                "observation_id": obs_id,
+                "timestamp": ts,
+                "src_ip": src_ip,
+                "dst_ip": dst_ip,
+                "src_port": src_port,
+                "dst_port": dst_port,
+                "txid": "UNLINKED_AMBIENT",
+                "input_addresses": "",
+                "output_addresses": "",
+                "amounts": "0.0",
+                "total_amount": 0.0,
+                "fee": 0.0,
+                "script_type": "NONE",
+                "geo_country": geo,
+                "asn": asn,
+                "observation_type": "ambient_p2p_gossip",
+            })
+
+    expected_df = pd.DataFrame(expected_rows).sort_values(by=["timestamp", "observation_id"]).reset_index(drop=True)
+
+    # 3. Verify exact projection/join row-by-row and field-by-field
+    assert len(actual_obs_df) == len(expected_df), (
+        f"Row count mismatch: actual={len(actual_obs_df)}, expected={len(expected_df)}"
+    )
+    assert list(actual_obs_df.columns) == list(expected_df.columns), (
+        f"Column mismatch: actual={list(actual_obs_df.columns)}, expected={list(expected_df.columns)}"
+    )
+
+    for col in expected_df.columns:
+        if col in ["total_amount", "fee"]:
+            diff = (actual_obs_df[col].astype(float) - expected_df[col].astype(float)).abs()
+            assert (diff < 1e-6).all(), f"Float mismatch in column '{col}'"
+        elif col in ["src_port", "dst_port", "asn"]:
+            assert (actual_obs_df[col].astype(int) == expected_df[col].astype(int)).all(), f"Integer mismatch in column '{col}'"
+        else:
+            assert (actual_obs_df[col].astype(str) == expected_df[col].astype(str)).all(), f"Value mismatch in column '{col}'"
+
+
+def test_rapid_multihop_timing_invariant(minimal_config):
+    """Test 14: Verify rapid_multihop enforces successive hop timing of strictly 15 <= hop_delta <= 45 seconds."""
+    generate_dataset(minimal_config)
+    out_dir = minimal_config.output_dir
+
+    tx_df = pd.read_csv(os.path.join(out_dir, "transactions.csv"))
+    in_df = pd.read_csv(os.path.join(out_dir, "transaction_inputs.csv"))
+    gt_df = pd.read_csv(os.path.join(out_dir, "ground_truth.csv"))
+
+    multihop_txids = set(
+        gt_df[(gt_df["scenario_id"] == "rapid_multihop") & (gt_df["entity_type"] == "transaction")]["entity_id"]
+    )
+    assert len(multihop_txids) >= 4, "Rapid multihop should have at least 4 hops"
+
+    tx_time_map = dict(zip(tx_df["txid"], tx_df["timestamp"]))
+    multihop_inputs = in_df[in_df["txid"].isin(multihop_txids)]
+
+    hop_deltas = []
+    for _, in_row in multihop_inputs.iterrows():
+        curr_tx = in_row["txid"]
+        prev_tx = in_row["prev_txid"]
+        if pd.notna(prev_tx) and prev_tx in multihop_txids:
+            t_curr = datetime.fromisoformat(tx_time_map[curr_tx])
+            t_prev = datetime.fromisoformat(tx_time_map[prev_tx])
+            delta = (t_curr - t_prev).total_seconds()
+            hop_deltas.append(delta)
+            assert 15.0 <= delta <= 45.0, (
+                f"Hop delta {delta}s outside [15, 45]s between {prev_tx} and {curr_tx}"
+            )
+
+    assert len(hop_deltas) >= 3, f"Expected at least 3 hop steps, got {len(hop_deltas)}"
+    for d in hop_deltas:
+        assert 15.0 <= d <= 45.0
+

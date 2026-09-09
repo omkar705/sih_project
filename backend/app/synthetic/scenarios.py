@@ -283,7 +283,7 @@ class ScenarioRegistry:
         res = ScenarioResult("rapid_multihop")
         start_ts = self.temporal_engine.random_timestamp()
         num_hops = self.rng.randint(4, 6)
-        hop_timestamps = self.temporal_engine.generate_sequential_hops(start_ts, num_hops, min_step_sec=20, max_step_sec=50)
+        hop_timestamps = self.temporal_engine.generate_sequential_hops(start_ts, num_hops, min_step_sec=15, max_step_sec=45)
 
         current_sat = btc_to_sat(round(self.rng.uniform(2.5, 8.0), 4))
         current_in_addr = self.entity_gen.generate_address()

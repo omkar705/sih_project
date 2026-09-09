@@ -26,6 +26,7 @@ def validate_dataset(
     network_obs_df: pd.DataFrame,
     addresses_df: pd.DataFrame,
     unified_obs_df: Optional[pd.DataFrame] = None,
+    ground_truth_df: Optional[pd.DataFrame] = None,
     start_time: Optional[datetime] = None,
     end_time: Optional[datetime] = None,
 ) -> Dict[str, Any]:
@@ -33,7 +34,7 @@ def validate_dataset(
     defects: List[str] = []
 
     # 1. Check Required Columns
-    req_tx_cols = {"txid", "timestamp", "fee", "total_input", "total_output", "input_count", "output_count", "script_type", "scenario_id"}
+    req_tx_cols = {"txid", "timestamp", "fee", "total_input", "total_output", "input_count", "output_count", "script_type"}
     if not req_tx_cols.issubset(transactions_df.columns):
         defects.append(f"Transactions missing required columns: {req_tx_cols - set(transactions_df.columns)}")
 
@@ -48,6 +49,23 @@ def validate_dataset(
     req_net_cols = {"observation_id", "timestamp", "src_ip", "dst_ip", "src_port", "dst_port", "txid", "geo_country", "asn"}
     if not req_net_cols.issubset(network_obs_df.columns):
         defects.append(f"Network observations missing required columns: {req_net_cols - set(network_obs_df.columns)}")
+
+    # Strict Ground-Truth Isolation Check: Forbidden simulation label leakage
+    forbidden_gt_cols = {"scenario_id", "scenario_category", "behavioral_label", "rationale", "ground_truth"}
+    analytical_dfs = {
+        "transactions": transactions_df,
+        "transaction_inputs": inputs_df,
+        "transaction_outputs": outputs_df,
+        "network_observations": network_obs_df,
+        "addresses": addresses_df,
+    }
+    if unified_obs_df is not None:
+        analytical_dfs["observations"] = unified_obs_df
+
+    for df_name, df_obj in analytical_dfs.items():
+        leaked = set(df_obj.columns).intersection(forbidden_gt_cols)
+        if leaked:
+            defects.append(f"Ground-truth metadata leaked into analytical table '{df_name}': {leaked}")
 
     if defects:
         raise DatasetValidationError(defects)
@@ -165,6 +183,59 @@ def validate_dataset(
             except Exception as e:
                 defects.append(f"Unparseable ISO timestamp '{ts_val}' in {df_name}: {e}")
                 break
+
+    # 7. Scenario Behavioral Invariant Checks (when ground truth metadata provided)
+    if ground_truth_df is not None and not ground_truth_df.empty:
+        # A. Rapid Multi-hop Timing Invariant: successive hops must satisfy 15 <= hop_delta <= 45s
+        multihop_txids = set(
+            ground_truth_df[
+                (ground_truth_df["scenario_id"] == "rapid_multihop")
+                & (ground_truth_df["entity_type"] == "transaction")
+            ]["entity_id"]
+        )
+        if multihop_txids:
+            tx_time_map = dict(zip(transactions_df["txid"], transactions_df["timestamp"]))
+            multihop_inputs = inputs_df[inputs_df["txid"].isin(multihop_txids)]
+            for _, in_row in multihop_inputs.iterrows():
+                curr_tx = in_row["txid"]
+                prev_tx = in_row["prev_txid"]
+                if pd.notna(prev_tx) and prev_tx in multihop_txids and curr_tx in tx_time_map and prev_tx in tx_time_map:
+                    t_curr = datetime.fromisoformat(tx_time_map[curr_tx])
+                    t_prev = datetime.fromisoformat(tx_time_map[prev_tx])
+                    delta = (t_curr - t_prev).total_seconds()
+                    if not (15.0 <= delta <= 45.0):
+                        defects.append(
+                            f"rapid_multihop timing violation: hop delta {delta:.1f}s between {prev_tx} and {curr_tx} "
+                            f"is outside required [15, 45]s range"
+                        )
+
+        # B. Burst Activity Invariant: each distinct burst event cluster must occur within < 90 second window
+        burst_txids = set(
+            ground_truth_df[
+                (ground_truth_df["scenario_id"] == "burst_activity")
+                & (ground_truth_df["entity_type"] == "transaction")
+            ]["entity_id"]
+        )
+        if burst_txids:
+            burst_txs = transactions_df[transactions_df["txid"].isin(burst_txids)]
+            burst_times = sorted([datetime.fromisoformat(t) for t in burst_txs["timestamp"]])
+            if burst_times:
+                # Group timestamps into discrete burst events (events separated by > 300s)
+                burst_events: List[List[datetime]] = [[burst_times[0]]]
+                for t in burst_times[1:]:
+                    if (t - burst_events[-1][-1]).total_seconds() <= 300.0:
+                        burst_events[-1].append(t)
+                    else:
+                        burst_events.append([t])
+
+                for event_idx, event_times in enumerate(burst_events):
+                    if len(event_times) > 1:
+                        burst_duration = (event_times[-1] - event_times[0]).total_seconds()
+                        if burst_duration >= 90.0:
+                            defects.append(
+                                f"burst_activity timing violation in event {event_idx+1}: "
+                                f"cluster span {burst_duration:.1f}s exceeds 90s maximum"
+                            )
 
     if defects:
         raise DatasetValidationError(defects)

@@ -197,17 +197,18 @@ def generate_dataset(config: GeneratorConfig) -> Dict[str, Any]:
                 )
             )
 
-    # 5. Convert to Pandas DataFrames & Sort Deterministically
-    tx_df = pd.DataFrame([r.model_dump() for r in all_txs]).sort_values(by=["timestamp", "txid"]).reset_index(drop=True)
+    # 5. Convert to Pandas DataFrames & Sort Deterministically (Exclude ground-truth metadata from analytical tables)
+    tx_df = pd.DataFrame([r.model_dump(exclude={"scenario_id"}) for r in all_txs]).sort_values(by=["timestamp", "txid"]).reset_index(drop=True)
     in_df = pd.DataFrame([r.model_dump() for r in all_inputs]).sort_values(by=["txid", "input_index"]).reset_index(drop=True)
     out_df = pd.DataFrame([r.model_dump() for r in all_outputs]).sort_values(by=["txid", "output_index"]).reset_index(drop=True)
-    net_df = pd.DataFrame([r.model_dump() for r in all_net_obs]).sort_values(by=["timestamp", "observation_id"]).reset_index(drop=True)
+    net_df = pd.DataFrame([r.model_dump(exclude={"scenario_id"}) for r in all_net_obs]).sort_values(by=["timestamp", "observation_id"]).reset_index(drop=True)
     addr_df = pd.DataFrame([r.model_dump() for r in address_records]).sort_values(by=["address"]).reset_index(drop=True)
     unified_df = pd.DataFrame([r.model_dump() for r in unified_records]).sort_values(by=["timestamp", "observation_id"]).reset_index(drop=True)
 
     # 6. Execute Validation Engine
     val_status = {}
     if config.validate_output:
+        gt_df = pd.DataFrame([r.model_dump() for r in gt_manager.records])
         val_status = validate_dataset(
             transactions_df=tx_df,
             inputs_df=in_df,
@@ -215,6 +216,7 @@ def generate_dataset(config: GeneratorConfig) -> Dict[str, Any]:
             network_obs_df=net_df,
             addresses_df=addr_df,
             unified_obs_df=unified_df,
+            ground_truth_df=gt_df,
             start_time=config.start_time,
             end_time=config.start_time + pd.Timedelta(hours=config.time_window_hours),
         )

@@ -36,7 +36,6 @@ The engine outputs 6 CSV files and 1 audit JSON manifest under `data/generated/`
 | `input_count` | Integer | Number of funding inputs |
 | `output_count` | Integer | Number of recipient/change outputs |
 | `script_type` | String | Script type (`P2PKH`, `P2SH`, `P2WPKH`, `P2TR`) |
-| `scenario_id` | String | Behavioral simulation scenario identifier |
 
 ### B. `transaction_inputs.csv` (Inputs / Spends)
 | Field | Type | Description |
@@ -73,7 +72,6 @@ The engine outputs 6 CSV files and 1 audit JSON manifest under `data/generated/`
 | `asn` | Integer | Autonomous System Number |
 | `packet_size_bytes` | Integer | Observed packet payload size in bytes |
 | `relay_protocol` | String | Network protocol (`bitcoin-p2p`) |
-| `scenario_id` | String | Generating scenario ID |
 
 ### E. `addresses.csv` (Unique Address Directory)
 | Field | Type | Description |

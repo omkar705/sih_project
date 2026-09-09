@@ -45,7 +45,7 @@ class TemporalEngine:
         return sorted(timestamps)
 
     def generate_sequential_hops(
-        self, start_ts: datetime, hops: int, min_step_sec: int = 15, max_step_sec: int = 60
+        self, start_ts: datetime, hops: int, min_step_sec: int = 15, max_step_sec: int = 45
     ) -> List[datetime]:
         """Generate rapidly sequential timestamps modeling multi-hop pass-through movement."""
         timestamps = [start_ts]
