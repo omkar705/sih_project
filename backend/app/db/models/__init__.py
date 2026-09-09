@@ -26,6 +26,10 @@ from app.db.models.correlation import (
 )
 from app.db.models.graph import GraphRunModel
 from app.db.models.network import NetworkObservationModel
+from app.db.models.temporal import (
+    TemporalAnalysisRunModel,
+    TemporalFindingModel,
+)
 from app.db.models.unified import UnifiedObservationModel
 
 __all__ = [
