@@ -19,7 +19,13 @@ import { PathInvestigationModal } from './PathInvestigationModal';
 import { GraphLegend } from './GraphLegend';
 import { AlertTriangle, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 
-export const InvestigationGraphWorkspace: React.FC = () => {
+interface InvestigationGraphWorkspaceProps {
+  focusEntity?: { type: string; id: string } | null;
+}
+
+export const InvestigationGraphWorkspace: React.FC<InvestigationGraphWorkspaceProps> = ({
+  focusEntity,
+}) => {
   // Cytoscape Core instance ref
   const cyRef = useRef<Core | null>(null);
 
@@ -99,6 +105,28 @@ export const InvestigationGraphWorkspace: React.FC = () => {
   useEffect(() => {
     loadInitialInvestigation();
   }, [loadInitialInvestigation]);
+
+  useEffect(() => {
+    if (focusEntity && focusEntity.id) {
+      const loadFocusEntity = async () => {
+        setLoading(true);
+        setLoadingMessage(`Loading evidence graph around ${focusEntity.type}:${focusEntity.id.slice(0, 12)}...`);
+        try {
+          const graphRes = await investigationApi.getEntityGraph(focusEntity.type, focusEntity.id, 1);
+          setNodes(graphRes.nodes);
+          setEdges(graphRes.edges);
+          const rootNode = graphRes.nodes.find((n) => n.id === focusEntity.id) || graphRes.nodes[0] || null;
+          setSelectedNode(rootNode);
+          setSelectedEdge(null);
+        } catch (err: unknown) {
+          console.error('Failed to load focused entity graph:', err);
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadFocusEntity();
+    }
+  }, [focusEntity]);
 
   // Dynamic Incremental Expansion (Double-click or action)
   const handleExpandNode = useCallback(async (nodeToExpand: GraphNode, hops: number = 1) => {

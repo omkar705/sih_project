@@ -48,6 +48,15 @@ from app.db.models.temporal import (
     TemporalFindingModel,
 )
 from app.db.models.unified import UnifiedObservationModel
+from app.db.models.cases import (
+    CaseActionModel,
+    CaseActivityEventModel,
+    CaseEntityReferenceModel,
+    CaseEvidenceReferenceModel,
+    CaseFindingReferenceModel,
+    CaseNoteModel,
+    InvestigationCaseModel,
+)
 
 __all__ = [
     "Base",

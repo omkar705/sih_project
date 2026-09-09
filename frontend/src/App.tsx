@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { Shield, GitBranch, Share2, Server } from 'lucide-react';
+import { Shield, GitBranch, Share2, Server, Briefcase } from 'lucide-react';
 import { HealthStatus } from './components/HealthStatus';
 import { InvestigationGraphWorkspace } from './components/graph/InvestigationGraphWorkspace';
+import { CaseDashboard } from './components/cases/CaseDashboard';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'graph' | 'health'>('graph');
+  const [activeTab, setActiveTab] = useState<'cases' | 'graph' | 'health'>('cases');
+  const [graphFocusEntity, setGraphFocusEntity] = useState<{ type: string; id: string } | null>(null);
+
+  const handleInspectInGraph = (entityType: string, entityId: string) => {
+    setGraphFocusEntity({ type: entityType, id: entityId });
+    setActiveTab('graph');
+  };
 
   return (
     <div className="min-h-screen bg-investigative-950 text-slate-100 flex flex-col font-sans select-none">
@@ -34,6 +41,18 @@ export const App: React.FC = () => {
           {/* Navigation View Switcher */}
           <div className="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
             <button
+              onClick={() => setActiveTab('cases')}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'cases'
+                  ? 'bg-sky-600 text-white shadow-md shadow-sky-500/20'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5 text-sky-300" />
+              <span>Cases Workspace</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('graph')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph'
@@ -41,7 +60,7 @@ export const App: React.FC = () => {
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
               }`}
             >
-              <Share2 className="w-3.5 h-3.5 text-sky-300" />
+              <Share2 className="w-3.5 h-3.5 text-indigo-300" />
               <span>Investigation Graph</span>
             </button>
 
@@ -66,7 +85,7 @@ export const App: React.FC = () => {
             </div>
             <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-950/60 border border-indigo-800/50 text-[11px] font-medium text-indigo-300 font-mono">
               <GitBranch className="w-3 h-3" />
-              <span>Phase 10</span>
+              <span>Phase 11 Workspace</span>
             </div>
           </div>
         </div>
@@ -74,8 +93,10 @@ export const App: React.FC = () => {
 
       {/* Main Hero Container */}
       <main className="flex-1 w-full flex flex-col overflow-hidden">
-        {activeTab === 'graph' ? (
-          <InvestigationGraphWorkspace />
+        {activeTab === 'cases' ? (
+          <CaseDashboard onInspectInGraph={handleInspectInGraph} />
+        ) : activeTab === 'graph' ? (
+          <InvestigationGraphWorkspace focusEntity={graphFocusEntity} />
         ) : (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 overflow-y-auto">
             {/* Mental Model & Product Philosophy Banner */}

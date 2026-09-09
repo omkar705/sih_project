@@ -14,6 +14,7 @@ import {
   Activity,
   Loader2,
   Database,
+  FolderPlus,
 } from 'lucide-react';
 import {
   GraphNode,
@@ -25,6 +26,8 @@ import {
 } from '../../types/investigation';
 import { investigationApi } from '../../services/investigationApi';
 import { EdgeEvidencePanel } from './EdgeEvidencePanel';
+import { AttachToCaseModal } from '../cases/AttachToCaseModal';
+import { CaseEntityType } from '../../types/cases';
 
 interface ContextIntelligencePanelProps {
   isOpen: boolean;
@@ -56,6 +59,7 @@ export const ContextIntelligencePanel: React.FC<ContextIntelligencePanelProps> =
   const [intel, setIntel] = useState<EntityIntelligence | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showAttachModal, setShowAttachModal] = useState(false);
 
   // Fetch contextual intelligence when selectedNode changes
   useEffect(() => {
@@ -226,6 +230,15 @@ export const ContextIntelligencePanel: React.FC<ContextIntelligencePanelProps> =
               </button>
             </div>
 
+            {/* Attach to Case CTA */}
+            <button
+              onClick={() => setShowAttachModal(true)}
+              className="w-full py-2 px-3 rounded-xl bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-800/80 text-indigo-200 flex items-center justify-center gap-2 text-xs font-semibold shadow-md shadow-indigo-950/40 transition-colors"
+            >
+              <FolderPlus className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Attach to Investigation Case</span>
+            </button>
+
             {/* Priority Score Card */}
             {(priority || selectedNode.priority_score !== undefined) && (
               <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">
@@ -385,6 +398,25 @@ export const ContextIntelligencePanel: React.FC<ContextIntelligencePanelProps> =
           </div>
         )}
       </div>
+
+      {/* Attach to Case Modal */}
+      {selectedNode && (
+        <AttachToCaseModal
+          isOpen={showAttachModal}
+          onClose={() => setShowAttachModal(false)}
+          entityType={selectedNode.type as CaseEntityType}
+          entityId={selectedNode.id}
+          findingSnapshot={priority ? {
+            findingType: 'PRIORITY_EVALUATION',
+            sourceId: `eval_priority_${selectedNode.id}`,
+            investigativePriority: priority.priority_score,
+            confidenceBand: priority.confidence_band,
+            methodologyVersion: priority.methodology_version || '1.0.0',
+            summary: explanation?.narrative_summary || priority.explanation_narrative || 'Investigative priority evaluation.',
+            evidenceReferences: priority.contributing_signals ? { signals: priority.contributing_signals } : undefined,
+          } : undefined}
+        />
+      )}
     </aside>
   );
 };
