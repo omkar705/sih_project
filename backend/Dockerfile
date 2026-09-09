@@ -24,13 +24,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install python dependencies
 COPY requirements/base.txt requirements/base.txt
 COPY requirements/test.txt requirements/test.txt
-RUN pip install --no-cache-dir -r requirements/base.txt
+RUN pip install --no-cache-dir -r requirements/test.txt
 
 # Create non-privileged user for sensitive investigative runtime
 RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser
 
-# Copy application source code
+# Copy application source code and tests
 COPY app/ /app/app/
+COPY tests/ /app/tests/
 COPY pyproject.toml /app/
 
 # Ensure directories for data and permissions
