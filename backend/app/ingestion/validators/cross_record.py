@@ -1,6 +1,4 @@
 """Tier 4: Cross-record and batch validation checking for duplicates within a batch.
-
-SIH 26146 — NTRO
 """
 
 from typing import Any, Dict, Set, Tuple

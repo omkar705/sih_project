@@ -1,6 +1,5 @@
 """TEST-M21, TEST-M22: Ground-truth firewall isolation tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifies that the operational ML code has zero references to ground-truth tokens:

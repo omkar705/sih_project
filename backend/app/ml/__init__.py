@@ -1,6 +1,5 @@
 """Phase 8 AI/ML Engine package.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

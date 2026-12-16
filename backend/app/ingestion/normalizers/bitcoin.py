@@ -1,6 +1,4 @@
 """Bitcoin-specific domain normalizers: TXIDs, addresses, and script types.
-
-SIH 26146 — NTRO
 """
 
 import re

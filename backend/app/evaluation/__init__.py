@@ -1,6 +1,5 @@
 """Phase 12 Scientific Evaluation Package.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 STRICT FIREWALL INVARIANT:

@@ -1,6 +1,5 @@
 """Tests for temporal co-occurrence analysis.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 8 Invariants:

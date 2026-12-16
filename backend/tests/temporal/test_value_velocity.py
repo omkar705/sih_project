@@ -1,6 +1,5 @@
 """Tests for exact integer Satoshi value flow velocity and zero-duration handling.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Minor Terminology & Exact Satoshi Invariants:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Offline Local Private CA & TLS Certificate Generation Utility
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
@@ -31,7 +31,7 @@ if [[ ! -f "${CERTS_DIR}/ca.key" ]]; then
     echo "[2/4] Generating Private Root CA self-signed certificate..."
     openssl req -x509 -new -nodes -key "${CERTS_DIR}/ca.key" -sha256 -days "${DAYS_VALID}" \
         -out "${CERTS_DIR}/ca.crt" \
-        -subj "/C=IN/ST=Delhi/L=NewDelhi/O=NTRO/OU=CyberForensics/CN=SIH-Offline-Root-CA"
+        -subj "/C=IN/ST=Delhi/L=NewDelhi/O=BTC-Intel/OU=Forensics/CN=BTC-Intel-Offline-Root-CA"
 else
     echo "[!] Existing Private CA found at ${CERTS_DIR}/ca.key. Reusing."
 fi
@@ -54,8 +54,8 @@ req_extensions = req_ext
 C = IN
 ST = Delhi
 L = NewDelhi
-O = NTRO
-OU = CyberForensics
+O = BTC-Intel
+OU = Forensics
 CN = ${HOSTNAME}
 
 [req_ext]

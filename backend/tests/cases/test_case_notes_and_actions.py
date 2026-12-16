@@ -1,6 +1,5 @@
 """Test suite for Phase 11 Notes, Hypotheses, Actions, and Timeline.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

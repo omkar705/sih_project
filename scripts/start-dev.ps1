@@ -1,9 +1,8 @@
-# PowerShell Script to Start the SIH Platform Docker Compose Stack
+# PowerShell Script to Start the Bitcoin Investigative Intelligence Platform Docker Compose Stack
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "Starting SIH Bitcoin Intelligence Platform (Phase 0 Foundation)..." -ForegroundColor Cyan
-Write-Host "Services: sih-postgres (5434), sih-backend (8001), sih-frontend (3001)" -ForegroundColor Yellow
-Write-Host "Existing DeepPrep services (3000, 8000, 5433) are preserved." -ForegroundColor Yellow
+Write-Host "Starting Bitcoin Investigative Intelligence Platform..." -ForegroundColor Cyan
+Write-Host "Services: btc-intel-postgres (5434), btc-intel-backend (8001), btc-intel-frontend (3001)" -ForegroundColor Yellow
 Write-Host "==================================================================" -ForegroundColor Cyan
 
 # Check for .env file

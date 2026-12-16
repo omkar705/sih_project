@@ -29,7 +29,7 @@ class Settings(BaseSettings):
 
     # Security & Secrets
     APP_SECRET_KEY: str = Field(
-        default="sih_dev_secret_key_8f3d6c9a2e1b4f7a0d5c8e2b6a9d1e4f",
+        default="btc_intel_dev_secret_key_8f3d6c9a2e1b4f7a0d5c8e2b6a9d1e4f",
         description="Application secret key used for signing and crypto operations",
     )
     ALLOWED_ORIGINS: str = "http://localhost:3001,http://127.0.0.1:3001"
@@ -40,9 +40,9 @@ class Settings(BaseSettings):
     # PostgreSQL Database Configuration
     DB_HOST: str = "postgres"
     DB_PORT: int = 5432
-    DB_USER: str = "sih_user"
-    DB_PASSWORD: str = "sih_secure_dev_password_2026"
-    DB_NAME: str = "sih_intel_db"
+    DB_USER: str = "btc_intel_user"
+    DB_PASSWORD: str = "btc_intel_dev_password_2026"
+    DB_NAME: str = "btc_intel_db"
 
     # Reference Data Paths
     GEOIP_DATABASE_PATH: str = "data/reference/GeoLite2-City.mmdb"

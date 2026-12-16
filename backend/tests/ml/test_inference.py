@@ -1,6 +1,5 @@
 """TEST-M11, TEST-M12, TEST-M13, TEST-M14, TEST-M15, TEST-M19, TEST-M20: ML inference tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

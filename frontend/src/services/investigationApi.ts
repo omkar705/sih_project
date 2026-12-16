@@ -1,7 +1,6 @@
 /**
  * API client service for Phase 10 Investigative Intelligence.
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  */
 

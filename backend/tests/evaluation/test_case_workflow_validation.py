@@ -82,7 +82,7 @@ def test_investigator_case_workflow_preserves_source_immutability(clean_db: Sess
             description="Investigator analysis of high velocity transfer cluster",
             priority=CasePriority.HIGH,
             tags=["peel_chain", "velocity"],
-            created_by="analyst_ntro_01",
+            created_by="analyst_01",
         )
     )
     case_id = case_resp.id
@@ -98,7 +98,7 @@ def test_investigator_case_workflow_preserves_source_immutability(clean_db: Sess
             entity_id=tx.txid,
             reference_role=ReferenceRole.PRIMARY,
             investigator_note="Identified as central fan-out point in suspicious-like pattern",
-            added_by="analyst_ntro_01",
+            added_by="analyst_01",
         ),
     )
     assert entity_ref.entity_id == tx.txid
@@ -113,7 +113,7 @@ def test_investigator_case_workflow_preserves_source_immutability(clean_db: Sess
             entity_type="TRANSACTION",
             entity_id=tx.txid,
             finding_summary="High priority score from Phase 9 fusion",
-            added_by="analyst_ntro_01",
+            added_by="analyst_01",
         ),
     )
     assert finding_ref.source_id == str(prio.id)
@@ -124,7 +124,7 @@ def test_investigator_case_workflow_preserves_source_immutability(clean_db: Sess
         req=CaseNoteCreateRequest(
             note_type=NoteType.HYPOTHESIS,
             text="Hypothesis: Transactions exhibit synchronized rapid relay behavior",
-            author="analyst_ntro_01",
+            author="analyst_01",
         ),
     )
     assert hypothesis_note.note_type == NoteType.HYPOTHESIS

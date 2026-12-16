@@ -1,6 +1,5 @@
 """Tests for 15-point forensic validation suite in Phase 7.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifications:

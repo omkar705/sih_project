@@ -1,6 +1,5 @@
 """Dedicated tests for CRITICAL REQUIREMENT 4: OBSERVED vs DERIVED edge semantics.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants Enforced:

@@ -1,6 +1,4 @@
 """Data contract schemas for synthetic Bitcoin transactions and network observations.
-
-SIH 26146 — NTRO
 """
 
 from typing import Dict, List, Optional
@@ -73,7 +71,7 @@ class AddressRecord(BaseModel):
 
 
 class UnifiedObservationRecord(BaseModel):
-    """SIH-required unified observation schema joining network and blockchain layers."""
+    """Unified observation schema joining network and blockchain layers."""
 
     observation_id: str
     timestamp: str

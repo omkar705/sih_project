@@ -1,6 +1,5 @@
 """Pydantic schemas for Phase 5 Evidence Graph Engine API/Service layer.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

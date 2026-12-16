@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Production Shutdown Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
 echo "=================================================================="
-echo "Shutting down SIH Bitcoin Investigative Intelligence Platform"
+echo "Shutting down Bitcoin Investigative Intelligence Platform"
 echo "=================================================================="
 
 if [[ -f "docker-compose.tls.yml" ]]; then

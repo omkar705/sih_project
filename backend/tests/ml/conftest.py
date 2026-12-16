@@ -1,6 +1,5 @@
 """Test fixtures and mock feature generators for Phase 8 AI/ML Engine test suite.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

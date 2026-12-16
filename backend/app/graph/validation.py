@@ -1,6 +1,5 @@
 """Validation matrix and integrity verification for Phase 5 Evidence Graph.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants Enforced:

@@ -1,6 +1,5 @@
 """Rule D tests: Multi-hop derivation preserving intermediate transaction TXID.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Key Invariant:

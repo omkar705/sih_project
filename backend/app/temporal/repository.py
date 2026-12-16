@@ -1,6 +1,5 @@
 """Repository for bounded temporal queries and findings persistence in PostgreSQL.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

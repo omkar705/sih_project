@@ -1,7 +1,6 @@
 """Tests validating M:N provenance cardinality, multi-entity emission from single records,
 and deterministic forensic audit trails.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -1,6 +1,5 @@
 """Tests for coordinated activity candidate detection and MULTI_ENTITY scope isolation.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 7 & 12 Invariants:

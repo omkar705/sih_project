@@ -29,11 +29,11 @@ export const App: React.FC = () => {
                   BITCOIN INVESTIGATIVE INTELLIGENCE
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-sky-950 text-sky-400 border border-sky-800">
-                  SIH 26146
+                  v1.0.0
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 hidden sm:block">
-                National Technical Research Organisation (NTRO) • Offline-First Forensic Platform
+                Offline-First Evidence-Centric Forensic Intelligence Platform
               </p>
             </div>
           </div>
@@ -85,7 +85,7 @@ export const App: React.FC = () => {
             </div>
             <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-950/60 border border-indigo-800/50 text-[11px] font-medium text-indigo-300 font-mono">
               <GitBranch className="w-3 h-3" />
-              <span>Phase 11 Workspace</span>
+              <span>Forensic Console</span>
             </div>
           </div>
         </div>

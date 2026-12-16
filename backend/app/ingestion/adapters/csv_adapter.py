@@ -1,6 +1,4 @@
 """CSV and TSV format adapter with dialect detection and row-level tracking.
-
-SIH 26146 — NTRO
 """
 
 import csv

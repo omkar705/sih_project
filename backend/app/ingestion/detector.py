@@ -1,6 +1,4 @@
 """Format detection for evidence files and streams.
-
-SIH 26146 — NTRO
 """
 
 import io

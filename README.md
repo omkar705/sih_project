@@ -1,350 +1,253 @@
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
-[![Status](https://img.shields.io/badge/Release-v1.0.0%20Sealed-brightgreen.svg)](RELEASE.md)
-[![Runtime](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](#6-prerequisites)
-[![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#13-offline-first-principle)
-[![Tests](https://img.shields.io/badge/Tests-300%20Platform%20Tests%20Passed-success.svg)](#10-how-to-run-tests)
-[![SIH](https://img.shields.io/badge/SIH-26146-orange.svg)](#2-sih-problem-statement)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-brightgreen.svg)](RELEASE.md)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg?logo=python&logoColor=white)](#tech-stack)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg?logo=fastapi&logoColor=white)](#tech-stack)
+[![React](https://img.shields.io/badge/React%2018-TypeScript-61DAFB.svg?logo=react&logoColor=black)](#tech-stack)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1.svg?logo=postgresql&logoColor=white)](#tech-stack)
+[![Architecture](https://img.shields.io/badge/Air--Gapped-Offline--First-darkgreen.svg)](#offline-first--security-guarantees)
+
+An end-to-end, air-gapped forensic analytics and link-investigation platform for Bitcoin transaction flows and P2P network telemetry. Designed around an **"Evidence, Not Verdicts"** architecture, it ingests multi-format telemetry, correlates network-layer observations with on-chain transactions, projects multi-modal evidence graphs, computes temporal and behavioral features, runs unsupervised anomaly detection, and surfaces explainable investigative leads inside an interactive case workspace.
 
 ---
 
-## 1. Project Name
-**Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform**
+## Core Philosophy: "Evidence, Not Verdicts"
 
----
+Automated analytics should accelerate human investigation without replacing investigator judgment. Every layer in the platform strictly separates:
 
-## 2. SIH Problem Statement
-- **Problem ID**: SIH 26146
-- **Title**: AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic
-- **Organization**: National Technical Research Organisation (NTRO)
-
----
-
-## 3. Product Purpose & Philosophy
-
-### Product Purpose
-Build a complete, local, air-gapped investigative platform that ingests bulk Bitcoin transaction data and network telemetry (in CSV, JSON, and XML), correlates network-layer observations (IP/port/timing) with blockchain-layer data (wallet/TXID/amount), constructs an entity/transaction graph, applies explainable machine learning to prioritize anomalous patterns, and presents ranked investigative leads through an interactive visual console.
-
-### Core Philosophy: "Evidence, Not Verdicts"
-The platform does **not** replace the human investigator or issue automated determinations of criminal guilt. It helps human analysts navigate and filter large transaction datasets to surface explainable leads.
-
-The architecture strictly distinguishes:
-- **Observed Facts**: Immutable network packets, recorded block timestamps, transaction inputs/outputs.
-- **Derived Features**: Calculated fan-outs, temporal deltas, flow volumes, address degrees.
-- **Inferred Relationships**: Heuristic co-spend clusters, multi-hop payment chains.
-- **Investigative Hypotheses**: Priority-ranked leads for human analyst verification.
+- **Observed Facts**: Immutable network relay telemetry, block timestamps, transaction inputs/outputs, and raw cryptographic hashes.
+- **Derived Relationships**: Deterministic cross-layer correlations and multi-hop graph paths with explicit provenance links.
+- **Inferred Signals**: Unsupervised ML anomaly scores, temporal burst detections, and behavioral deviations.
+- **Investigator Hypotheses**: Analyst notes, case workflows, and triage priorities managed in persistent case dossiers.
 
 > [!IMPORTANT]
-> The system **never** equates:
-> - `Anomaly == Crime`
-> - `IP == Person`
-> - `Address == Person`
-> - `Cluster == Identity`
-> - `Network Observation == Transaction Origin`
-> - `Risk / Priority == Probability of Guilt`
+> The platform enforces strict forensic non-attribution invariants across schemas, scoring logic, and UI disclaimers:
+> - **Anomaly $\neq$ Crime** — Statistical outliers highlight unusual structure, not unlawful intent.
+> - **IP $\neq$ Person** — Network telemetry captures relay/peer observation points, not transaction originators or identities.
+> - **Address $\neq$ Identity** — On-chain addresses are cryptographic scripts, not verified legal owners.
+> - **Priority $\neq$ Guilt** — Investigative priority scores rank leads for human triage, never probability of culpability.
 
 ---
 
-## 4. High-Level Architecture
+## Key Capabilities
 
-The end-to-end data pipeline follows a sequential, verified flow:
+- **Multi-Format Ingestion & Quarantine (`Phase 2`)**: Format-agnostic streaming ingestion for **CSV, NDJSON, JSON arrays, and XML** (hardened with `defusedxml` against DTD/XXE attacks), 4-tier validation, SHA-256 file fingerprinting, and non-destructive quarantine for malformed or orphan records.
+- **Authoritative PostgreSQL Persistence (`Phase 3`)**: Normalized relational schema governed by Alembic migrations, exact integer Satoshi precision (`BIGINT` + `NUMERIC(16,8)`), content-hash conflict detection (`evidence_conflicts`), and unbroken $M:N$ record provenance (`record_provenance`).
+- **Cross-Layer Evidence Correlation (`Phase 4`)**: Deterministic correlation engine linking layer-3/4 P2P network observations (`src_ip`, `dst_ip`, ports, timestamps, ASN) to layer-7 blockchain transactions and addresses using a controlled non-attributive vocabulary.
+- **Multi-Modal Evidence Graph (`Phase 5`)**: In-memory `networkx.MultiDiGraph` projection strictly typed over `IP`, `TRANSACTION`, and `ADDRESS` nodes, partitioning `OBSERVED` telemetry edges from `DERIVED` analytical links with canonical SHA-256 graph hashing.
+- **Temporal Dynamics & Burst Mining (`Phase 6`)**: Detects rapid transaction bursts ($\ge 5$ transactions in $< 60$ seconds), velocity acceleration, co-occurrence windows, repeated interactions, and coordinated relay motifs.
+- **Closed Behavioral Feature Registry (`Phase 7`)**: Deterministic extraction of **47 entity-scoped features** (16 IP, 15 Transaction, 16 Address) covering fan-in/fan-out ratios, value velocity, interval variance, and graph topology.
+- **Unsupervised ML Anomaly Detection (`Phase 8`)**: `scikit-learn` Isolation Forest scoring normalized to `[0, 100]` with post-hoc heuristic feature-deviation explanations.
+- **Multi-Subsystem Priority Fusion (`Phase 9`)**: Combines graph, temporal, correlation, behavioral, and ML signals under epistemic independence rules to produce deterministic, explainable triage leads (`HIGH`, `MEDIUM`, `LOW` confidence bands).
+- **Interactive Investigation Graph UI (`Phase 10`)**: Cytoscape.js visual workspace featuring priority halos, observed vs. derived edge styling, hover spotlighting, bounded neighborhood expansion ($\le 2$ hops), focus mode, bounded shortest-path search ($\le 6$ hops), and timeline playback.
+- **Case Management Workspace (`Phase 11`)**: Full investigation dossiers (`CASE-YYYY-XXXX`) with frozen priority snapshots, role-tagged entity links (`PRIMARY`, `SUPPORTING`, `CONTEXT`, `FOLLOW_UP`), isolated hypothesis notes, follow-up action tracking, cross-case recurrence alerts, and audit timelines.
+- **End-to-End Orchestrator & Scientific Validation (`Phases 12–13`)**: 8-stage deterministic pipeline runner paired with a ground-truth-isolated evaluation harness (Precision@K, NDCG@K, PR-AUC, 5-way ablation studies, multi-seed stability) and hardened air-gapped Docker deployment.
 
+---
+
+## System Architecture
+
+```text
+  RAW TELEMETRY & BLOCKCHAIN DATA (CSV / JSON / NDJSON / XML)
+                              │
+                              ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ 1. Ingestion, Validation & Quarantine (FastAPI/Pandas) │
+  └───────────────────────────┬────────────────────────────┘
+                              │
+                              ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ 2. Authoritative Persistence (PostgreSQL 16 + Alembic) │
+  │    12 Core Evidence Tables + SHA-256 Chain of Custody  │
+  └───────────────────────────┬────────────────────────────┘
+                              │
+                              ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ 3. Cross-Layer Correlation & Evidence Graph (NetworkX) │
+  └───────────────────────────┬────────────────────────────┘
+                              │
+                              ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ 4. Temporal Analysis + 47 Behavioral Features          │
+  └───────────────────────────┬────────────────────────────┘
+                              │
+                              ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ 5. Isolation Forest ML + Multi-Signal Priority Fusion  │
+  └───────────────────────────┬────────────────────────────┘
+                              │
+            ┌─────────────────┴─────────────────┐
+            ▼                                   ▼
+  ┌───────────────────────┐           ┌───────────────────────┐
+  │ Investigation Graph   │           │ Case Workspace        │
+  │ (React + Cytoscape.js)│           │ (Dossiers & Custody)  │
+  └───────────────────────┘           └───────────────────────┘
 ```
-RAW OBSERVATIONS (CSV / JSON / XML)
-      |
-      v
-DATA VALIDATION & NORMALIZATION (Phase 2)
-      |
-      v
-POSTGRESQL PERSISTENCE (Phase 3 - 12 Authoritative Tables)
-      |
-      v
-CROSS-LAYER CORRELATION (Phase 4 - 3 Correlation Tables)
-      |
-      v
-ENTITY & RELATIONSHIP GRAPH (NetworkX Analytics) [Phase 5]
-      |
-      v
-TEMPORAL & BEHAVIORAL FEATURE ENGINEERING [Phase 6]
-      |
-      v
-AI / ML ANOMALY DETECTION (Isolation Forest + Clustering) [Phase 6]
-      |
-      v
-EVIDENCE FUSION & INVESTIGATIVE PRIORITY [Phase 7]
-      |
-      v
-EXPLAINABLE LEADS & PROVENANCE DOSSIER [Phase 7]
-      |
-      v
-FASTAPI REST BACKEND (Python 3.12)
-      |
-      v
-REACT INVESTIGATION CONSOLE (TypeScript + Tailwind CSS) [Phase 8]
-      |
-      v
-HUMAN INVESTIGATOR REVIEW
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API & Pipeline** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, Uvicorn |
+| **Database** | PostgreSQL 16 (Alpine), `psycopg2` |
+| **Graph & Analytics** | NetworkX 3.4, Pandas, NumPy, `defusedxml` |
+| **Machine Learning** | `scikit-learn` (Isolation Forest), `joblib` |
+| **Frontend Console** | React 18, TypeScript, Vite, Tailwind CSS, Cytoscape.js, Lucide Icons |
+| **Deployment & Security** | Docker, Docker Compose, Nginx (HTTP & optional TLS 1.2/1.3 reverse proxy), OpenSSL |
+| **Testing** | `pytest`, Starlette `TestClient` |
+
+---
+
+## Project Structure
+
+```text
+├── backend/
+│   ├── alembic/                  # Database schema migrations (head: 008_phase11_case_workspace_schema)
+│   ├── app/
+│   │   ├── api/v1/               # FastAPI routers (health, pipeline, investigations, cases)
+│   │   ├── cases/                # Case management service, repository, and schemas
+│   │   ├── core/                 # Config, security headers, offline GeoIP, redacting logger
+│   │   ├── correlation/          # Cross-layer correlation rules and service
+│   │   ├── db/                   # SQLAlchemy models, session lifecycle, persistence service
+│   │   ├── evaluation/           # Ground-truth-isolated metrics, ablations, stability, sensitivity
+│   │   ├── feature/              # 47-feature behavioral extractors (IP, TX, Address)
+│   │   ├── graph/                # NetworkX MultiDiGraph builder, resolver, canonical hashing
+│   │   ├── ingestion/            # CSV/JSON/XML adapters, 4-tier validators, quarantine, provenance
+│   │   ├── intelligence/         # Multi-subsystem evidence fusion, priority scoring, explanations
+│   │   ├── ml/                   # Isolation Forest training, inference, heuristic explanations
+│   │   ├── pipeline/             # 8-stage end-to-end pipeline orchestrator
+│   │   ├── synthetic/            # Deterministic 11-scenario synthetic dataset generator
+│   │   └── temporal/             # Burst, velocity, motif, and coordination analyzers
+│   ├── requirements/             # Pinned Python dependencies
+│   └── tests/                    # Automated unit, integration, and hardening tests
+├── frontend/
+│   └── src/
+│       ├── components/cases/     # Case dashboard, dossier workspace, attachment modals
+│       ├── components/graph/     # Cytoscape canvas, timeline playback, edge/context panels
+│       ├── components/           # System health & diagnostics dashboard
+│       ├── services/             # Typed API clients
+│       └── types/                # TypeScript domain models
+├── database/scripts/             # PostgreSQL initialization SQL
+├── docs/                         # Architecture, operations manual, threat model, runbooks
+├── scripts/                      # Dev/prod startup, offline install, backup/restore, TLS certs
+├── docker-compose.yml            # Local development stack
+├── docker-compose.prod.yml       # Hardened production stack
+└── docker-compose.tls.yml        # Optional TLS 8443 reverse-proxy overlay
 ```
 
 ---
 
-## 5. Current Implementation Status (Phases 0 - 4 Completed)
+## Quick Start
 
-### Phase 0: Engineering Foundation
-- [x] Isolated project architecture with zero port collisions.
-- [x] Authoritative Python 3.12 backend container with FastAPI.
-- [x] PostgreSQL 16 service with persistent Docker volume storage (port 5434).
-- [x] React + TypeScript + Vite frontend console with Tailwind CSS (port 3001).
-- [x] Environment variable configuration with safe `.env.example` template.
-- [x] Git safety rules preventing secret and dataset leaks.
-- [x] Structured health, liveness, and readiness diagnostics.
-- [x] Standardized error handling and credential-redacting logging.
+### Prerequisites
 
-### Phase 1: Synthetic Dataset Engine
-- [x] Deterministic scenario-driven Bitcoin synthetic transaction generator (11 scenarios).
-- [x] Network observation telemetry generator with hop latency and relay simulation.
-- [x] Strict scientific isolation: ground-truth benchmark labels separated from analytical outputs.
-- [x] Cryptographic audit manifests for all generated datasets.
+- **Docker Engine** 24.0+ and **Docker Compose** v2.20+
+- *(Optional for local non-container work)* Python 3.12 and Node.js 20+
 
-### Phase 2: Ingestion & Data Quality Pipeline
-- [x] Format-agnostic ingestion supporting CSV, NDJSON, JSON arrays, and XML.
-- [x] Authoritative secure XML parsing with `defusedxml` (forbid DTD, entities, external references).
-- [x] Record-family-aware 4-tier validation matrix (Syntactic, Structural, Semantic, Cross-Record).
-- [x] Non-destructive forensic quarantine capturing error codes and raw malformed payloads.
-- [x] Two-layer provenance: deterministic record-derived provenance vs operational run manifests.
+### 1. Configure Environment
 
-### Phase 3: PostgreSQL Persistence Layer
-- [x] Exactly 12 authoritative application persistence tables (plus Alembic tracking).
-- [x] Declarative, bidirectional Alembic migration `001_phase3_schema`.
-- [x] Deterministic address `tx_count` invariant: $\max(\max_{s \in S(A)} s, |T(A)|)$.
-- [x] Content-Hash Decision Gate isolating material collisions in `evidence_conflicts` (no silent overwrites).
-- [x] Canonical JSON network observation fingerprinting with sorted field boundaries.
-- [x] Parent-first persistence & orphan child quarantine: Child records require an existing parent transaction; orphan child records are quarantined with `ORPHAN_CHILD_RECORD` rather than represented by synthetic stubs.
-- [x] Exact financial precision (`BIGINT` satoshis, `NUMERIC(16,8)` BTC, zero float).
-- [x] Forensic immutability with `ON DELETE RESTRICT` on quarantine and conflict records.
+```bash
+cp .env.example .env
+```
 
-### Phase 4: Cross-Layer Evidence Correlation Engine
-- [x] Exactly 3 correlation persistence tables: `correlation_runs`, `evidence_correlations`, `correlation_evidence_links`.
-- [x] Declarative, bidirectional Alembic migration `002_phase4_correlation_schema`.
-- [x] Deterministic correlation identity using SHA-256 and database uniqueness constraint.
-- [x] Complete multi-run and multi-file provenance preservation through `correlation_evidence_links` junction table without arbitrary truncation.
-- [x] Dual-transaction failure atomicity: relationship writes roll back on exception, while audit run record survives with `status=FAILED` and error details.
-- [x] Source evidence immutability verified across all 8 Phase 3 persistence tables.
-- [x] Rules A–E implemented with controlled non-attributive vocabulary:
-  - Rule A: `NETWORK_TO_TRANSACTION` (`OBSERVED_ASSOCIATED_WITH_TX`)
-  - Rule B: `UNIFIED_TO_TRANSACTION` (`OBSERVED_ASSOCIATED_WITH_TX`)
-  - Rule C1: `TRANSACTION_INPUT_ADDRESS` (`SPENT_FROM_INPUT_ADDRESS`)
-  - Rule C2: `TRANSACTION_OUTPUT_ADDRESS` (`RECEIVED_TO_OUTPUT_ADDRESS`)
-  - Rule D: `NETWORK_TO_ADDRESS_DERIVED` (`DERIVED_LINK_VIA_TRANSACTION`, intermediate TXID preserved)
-  - Rule E: `NETWORK_UNIFIED_MATCH` (`CO_OBSERVED_TELEMETRY_MATCH`, 100% exact 6-field equality)
-- [x] Complete test suite passing: 109 passed tests in Docker Python 3.12 runtime.
+Default port mappings (`docker-compose.yml`):
 
-### Phase 5: Entity Resolution & Evidence Graph Engine
-- [x] In-memory `networkx.MultiDiGraph` analytical projection constructed strictly from PostgreSQL authoritative source of truth.
-- [x] Strictly whitelisted node types: `IP`, `TRANSACTION`, `ADDRESS` only. Zero fabricated entities (person, wallet owner, criminal, organization).
-- [x] Multi-edge preservation: distinct evidence relationships between identical endpoints remain independent MultiDiGraph edges with deterministic distinct edge IDs.
-- [x] Critical Requirement 1: `NETWORK_UNIFIED_MATCH` represented as `IP -> IP` edge only while strictly preserving observation-level evidence (network fingerprint, source observation ID, unified observation ID, correlation ID, 6-field exact match context, non-intrinsic disclaimer).
-- [x] Critical Requirement 2: Deterministic canonical graph representation with SHA-256 and standard cryptographic collision resistance; volatile operational execution metadata excluded from hash.
-- [x] Critical Requirement 4: Explicit `OBSERVED` vs `DERIVED` edge partition; `NETWORK_DERIVED_ADDRESS` preserves intermediate transaction TXID.
-- [x] Critical Requirement 6: Source immutability verified across all 15 Phase 3 and Phase 4 tables.
-- [x] Critical Requirement 7: Empty database state produces valid empty MultiDiGraph and deterministic hash.
-- [x] 10-point Graph integrity validation matrix enforced via `EvidenceGraphValidator`.
-- [x] Operational audit lifecycle (`RUNNING` -> `SUCCESS` | `FAILED`) tracked in `graph_runs` PostgreSQL table.
-- [x] Complete test suite passing: 135 passed tests (all 109 Phase 0–4 + 26 Phase 5) in Docker Python 3.12 runtime.
+| Service | Container Name | Internal Port | Host Port |
+| :--- | :--- | :---: | :---: |
+| **Frontend Console** | `btc-intel-frontend` | `3001` | `3001` |
+| **FastAPI Backend** | `btc-intel-backend` | `8001` | `8001` |
+| **PostgreSQL 16** | `btc-intel-postgres` | `5432` | `5434` |
 
----
+### 2. Start the Platform
 
-## 6. Prerequisites
-
-### Production / Container Runtime (Recommended)
-- **Docker Desktop** (version 24.0+ or Docker Engine 29+)
-- **Docker Compose** (v2.20+ or v5.4.0+)
-- WSL2 with Ubuntu (for Windows hosts)
-
-### Local Development Runtime (Optional for direct host running)
-- **Python**: 3.12.x (Docker handles this automatically; host machine Python 3.13/3.14 is unaffected)
-- **Node.js**: 20.x or 24.x
-- **npm**: 10.x or 11.x
-- **Git**: 2.40+
-
----
-
-## 7. Environment Configuration
-
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. The default `.env` is pre-configured with safe development defaults and non-conflicting port bindings:
-   ```ini
-   # Application
-   APP_NAME=Offline-First Bitcoin Investigative Intelligence Platform
-   APP_ENV=development
-   APP_HOST=0.0.0.0
-   APP_PORT=8001
-   API_V1_PREFIX=/api/v1
-   DEBUG=true
-
-   # Secrets (Local development only)
-   APP_SECRET_KEY=sih_dev_secret_key_8f3d6c9a2e1b4f7a0d5c8e2b6a9d1e4f
-   ALLOWED_ORIGINS=http://localhost:3001,http://127.0.0.1:3001
-
-   # Air-Gap Enforcement
-   OFFLINE_MODE_STRICT=true
-
-   # PostgreSQL
-   POSTGRES_USER=sih_user
-   POSTGRES_PASSWORD=sih_secure_dev_password_2026
-   POSTGRES_DB=sih_intel_db
-   DB_HOST=postgres
-   DB_PORT=5432
-
-   # Host Port Mappings
-   HOST_FRONTEND_PORT=3001
-   HOST_BACKEND_PORT=8001
-   HOST_DB_PORT=5434
-   ```
-
----
-
-## 8. How to Start the System
-
-### Option A: Complete Docker Compose Stack (Recommended)
-Start all services (PostgreSQL, Backend, Frontend) in the background:
+**Docker Compose (Cross-Platform):**
 ```bash
 docker compose up -d --build
 ```
 
-Verify service status:
-```bash
-docker compose ps
-```
-
-Access the services in your browser:
-- **Frontend Console**: [http://localhost:3001](http://localhost:3001)
-- **Backend Health Check**: [http://localhost:8001/api/v1/health](http://localhost:8001/api/v1/health)
-- **Backend Interactive API Docs**: [http://localhost:8001/docs](http://localhost:8001/docs)
-
-### Option B: Using Developer Script (PowerShell)
+**PowerShell (Windows):**
 ```powershell
 .\scripts\start-dev.ps1
 ```
 
----
+Once healthy, access:
+- **Investigation Console**: [http://localhost:3001](http://localhost:3001)
+- **8-Point Health Diagnostics**: [http://localhost:8001/api/v1/health](http://localhost:8001/api/v1/health)
+- **Interactive API Docs (Swagger)**: [http://localhost:8001/docs](http://localhost:8001/docs)
 
-## 9. How to Stop the System
+### 3. Generate a Synthetic Benchmark Dataset (Optional)
 
-### Docker Compose
+Run the deterministic 11-scenario generator inside the backend container to populate sample CSVs and a cryptographic audit manifest under `data/generated/`:
+
 ```bash
-docker compose down
+docker exec btc-intel-backend python -m app.synthetic.generate --seed 42 --output-dir data/generated
 ```
 
-To stop containers while preserving persistent database data:
-```bash
-docker compose stop
-```
+### 4. Stop the Platform
 
-To stop and remove containers, networks, and persistent database volumes (Clean Reset):
 ```bash
-docker compose down -v
-```
-
-### Using Developer Script (PowerShell)
-```powershell
-.\scripts\stop-dev.ps1
+docker compose down        # Stop and remove containers (preserves btc_intel_pgdata volume)
+docker compose down -v     # Clean reset including database volume
 ```
 
 ---
 
-## 10. How to Run Tests
+## Production & Air-Gapped Deployment
 
-### Authoritative Container Test Execution (Recommended)
-Run the full automated test suite (Phases 0 through 13) inside the authoritative Docker Python 3.12 environment:
+Production orchestration (`docker-compose.prod.yml`) removes host database port exposure, runs containers as non-root users (`appuser` UID 10001 and `nginx`), enforces defensive HTTP security headers (`X-Frame-Options: DENY`, `Content-Security-Policy`, `Cache-Control: no-store`), and supports an optional local CA + TLS 1.2/1.3 reverse proxy on port `8443` (`docker-compose.tls.yml`).
+
 ```bash
-docker exec sih-backend pytest tests/ -v -m "not slow"
-# Output: 300 passed in ~145s
+./scripts/install-offline.sh          # Standard HTTP production deployment (port 3001)
+./scripts/install-offline.sh --tls    # Hardened TLS deployment (port 8443)
+./scripts/verify-installation.sh      # Pre-flight health, migration, and offline audit
+./scripts/backup-db.sh                # Gzipped PostgreSQL backup + SHA-256 checksum
 ```
 
-### Backend Test Suite (Direct Host)
-Run unit tests inside the backend directory:
+See the [Operations Manual](docs/operations_manual.md) for full air-gapped packaging, certificate rotation, and disaster recovery procedures.
+
+---
+
+## Testing & Verification
+
+### Backend Test Suite (Containerized Python 3.12)
+
 ```bash
+docker exec btc-intel-backend pytest tests/ -v -m "not slow"
+```
+
+### Direct Host Checks
+
+```bash
+# Backend unit/integration tests (requires Python 3.12 + requirements/test.txt)
 cd backend
-pip install -r requirements/test.txt
 pytest tests/ -v
-```
 
-### Frontend Build & Type Check
-Verify TypeScript compilation and Vite build:
-```bash
+# Frontend TypeScript check & production build
 cd frontend
 npm install
+npm run typecheck
 npm run build
 ```
 
-### Developer Test Script (PowerShell)
-```powershell
-.\scripts\run-tests.ps1
-```
+---
+
+## Offline-First & Security Guarantees
+
+- **Zero External Network Dependencies**: No cloud LLM calls, no public blockchain explorer APIs, no remote GeoIP lookups, and no external CDN fonts or scripts.
+- **Explicit Failure Over Silent Fallback**: Missing local services (e.g., unreachable PostgreSQL or absent local `GeoLite2-City.mmdb`) surface structured diagnostics instead of falling back to SQLite or online APIs.
+- **Credential-Redacting Logging**: Log formatters automatically redact passwords, tokens, secret keys, and database URLs.
+- **Git Hygiene**: `.env`, raw/generated datasets, database dumps, and private TLS keys (`*.key`, `*.pem`) are excluded via `.gitignore`.
 
 ---
 
-## 11. Port Mappings & Isolation Policy
+## Documentation
 
-To avoid conflicts with existing projects (such as DeepPrep on ports `3000`, `8000`, and `5433`), this platform utilizes dedicated host ports:
-
-| Service | Container Service Name | Internal Container Port | Host Bound Port | Collision Avoided |
-| :--- | :--- | :---: | :---: | :--- |
-| **Frontend** | `sih-frontend` | `3001` | **`3001`** | DeepPrep Frontend (`3000`) |
-| **Backend** | `sih-backend` | `8001` | **`8001`** | DeepPrep Backend (`8000`) |
-| **Database** | `sih-postgres` | `5432` | **`5434`** | PostgreSQL default (`5432`) & DeepPrep (`5433`) |
-
----
-
-## 12. Security Rules
-
-1. **Zero Committed Secrets**: `.env` is listed in `.gitignore` and is never committed. Only `.env.example` is tracked.
-2. **Data Directory Segregation**:
-   - `data/raw/`: Raw ingest data (never committed).
-   - `data/processed/`: Normalized records (never committed).
-   - `data/generated/`: Synthetic dataset generation outputs (never committed).
-   - `data/reference/`: Local reference assets (e.g. offline GeoLite2 database).
-3. **Structured Log Sanitization**: All log handlers automatically scrub credentials, passwords, tokens, and database connection strings.
-4. **Information Leak Prevention**: Stack traces and raw internal exceptions are suppressed from external API responses in non-development modes; errors generate unique correlation IDs.
-
----
-
-## 13. Offline-First Principle
-
-- The platform is designed for **air-gapped and restricted environments**.
-- **No Silent Online Fallbacks**: The platform never falls back to online LLMs, public blockchain explorers, or remote GeoIP web services.
-- **Explicit Failure Mode**: If a required local service (e.g., PostgreSQL or a local GeoIP MMDB) is absent, the system fails clearly with actionable diagnostics rather than attempting an unvetted fallback (such as silently switching to SQLite).
-
----
-
-## 14. Project Implementation & Release Status (Phases 0–13 Sealed)
-
-The platform has completed all 14 engineering phases and is officially frozen under **Release v1.0.0**:
-
-- [x] **Phase 0**: Engineering Foundation, Docker, PostgreSQL, Initial Schemas
-- [x] **Phase 1**: Synthetic Data Generator, Schemas & Integrity Constraints
-- [x] **Phase 2**: Deterministic Ingestion Engine, Adapters, Quarantine & Normalization
-- [x] **Phase 3**: PostgreSQL Persistence, Idempotency & Evidence Provenance
-- [x] **Phase 4**: Cross-Layer Evidence Correlation Engine (P2P Broadcast <-> Blockchain TX)
-- [x] **Phase 5**: Multi-Modal Evidence Graph Projection (NetworkX MultiDiGraph)
-- [x] **Phase 6**: Temporal Dynamics, Velocity Acceleration & Burst Detection
-- [x] **Phase 7**: Closed Behavioral Feature Registry (47 Approved Entity-Scoped Features: 16 IP, 15 TRANSACTION, 16 ADDRESS)
-- [x] **Phase 8**: Unsupervised AI/ML Anomaly Detection Engine (Isolation Forest)
-- [x] **Phase 9**: Multi-Subsystem Investigative Priority Lead Scoring & Explainability
-- [x] **Phase 10**: Advanced Investigation Graph Workspace (Cytoscape.js, Focus Mode, Bounded Paths)
-- [x] **Phase 11**: Formal Case Management Workspace, Investigator Notes & Evidence Attachment
-- [x] **Phase 12**: End-to-End Operational Pipeline & Scientific Validation Harness
-- [x] **Phase 13**: Offline Linux Distribution, Security Hardening & SIH Release Preparation
-
-### Core Documentation Suite
-- **[Operations Manual](docs/operations_manual.md)**: Deployment, air-gapped installation, maintenance, backup/restore.
-- **[SIH Demonstration Runbook](docs/sih_demonstration_runbook.md)**: 10-step evaluator guide for technical judges.
-- **[Threat Model & Security Posture](docs/threat_model_security.md)**: STRIDE analysis, forensic chain of custody, non-attribution safeguards.
-- **[Unified Architecture Reference](docs/architecture_reference.md)**: Comprehensive architectural synthesis.
-- **[Release Notes](RELEASE.md)**: Version 1.0.0 manifest, component matrix, and checksums.
-
-
+- **[Unified Architecture Reference](docs/architecture_reference.md)** — End-to-end 8-stage pipeline design, ground-truth firewall, and subsystem boundaries.
+- **[Platform Architecture & Schema Design](docs/architecture.md)** — Ingestion validation matrix, 12-table persistence invariants, and layered design.
+- **[Operations & Deployment Manual](docs/operations_manual.md)** — Air-gapped installation, backup/restore, TLS certificate generation, and troubleshooting.
+- **[Demonstration & Walkthrough Runbook](docs/demonstration_runbook.md)** — 10-step walkthrough covering ingestion, graph exploration, ML scoring, and chain-of-custody verification.
+- **[Threat Model & Security Posture](docs/threat_model_security.md)** — STRIDE threat analysis, immutability guarantees, and forensic non-attribution policy.
+- **[Synthetic Dataset Specification](docs/synthetic_dataset_specification.md)** — Data dictionary and 11 benign/suspicious-like simulation scenarios.
+- **[Release Notes (v1.0.0)](RELEASE.md)** — Component matrix, verification summary, and known limitations.

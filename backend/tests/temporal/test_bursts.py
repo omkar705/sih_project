@@ -1,6 +1,5 @@
 """Tests for deterministic activity burst detection.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

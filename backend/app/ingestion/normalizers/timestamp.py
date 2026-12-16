@@ -1,6 +1,4 @@
 """ISO-8601 UTC timestamp normalizers.
-
-SIH 26146 — NTRO
 """
 
 from datetime import datetime, timezone

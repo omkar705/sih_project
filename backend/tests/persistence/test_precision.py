@@ -1,6 +1,5 @@
 """Tests validating financial precision, exact Satoshi arithmetic, and zero floating-point drift.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

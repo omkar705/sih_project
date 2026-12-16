@@ -1,6 +1,5 @@
 """Health and diagnostic verification endpoints for Phase 13 Hardened Release.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

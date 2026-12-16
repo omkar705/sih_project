@@ -1,6 +1,4 @@
 """Schema mapping and automatic record family detection engine.
-
-SIH 26146 — NTRO
 """
 
 from typing import Any, Dict, Optional, Set, Tuple

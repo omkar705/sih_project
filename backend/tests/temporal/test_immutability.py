@@ -1,6 +1,5 @@
 """Tests for source evidence and correlation immutability during Phase 6 execution.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

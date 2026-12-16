@@ -1,6 +1,4 @@
 """Phase 2: Offline-First Format-Agnostic Ingestion & Data Quality Pipeline.
-
-SIH 26146 — NTRO
 """
 
 from app.ingestion.config import IngestionConfig, DEFAULT_INGESTION_CONFIG

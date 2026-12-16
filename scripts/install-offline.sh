@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Single-Step Air-Gapped Installation & Bootstrapping Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
@@ -43,7 +43,7 @@ if [[ -d "images" ]] && compgen -G "images/*.tar" > /dev/null; then
     echo "[+] Docker images loaded."
 else
     echo "[!] Notice: images/ directory with .tar archives not found."
-    echo "    Assuming Docker images (sih-frontend:1.0.0, sih-backend:1.0.0, postgres:16-alpine) are already present locally."
+    echo "    Assuming Docker images (btc-intel-frontend:1.0.0, btc-intel-backend:1.0.0, postgres:16-alpine) are already present locally."
 fi
 
 # 3. Initialize Production Environment Configuration

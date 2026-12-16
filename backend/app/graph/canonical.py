@@ -1,6 +1,5 @@
 """Canonical graph serialization and deterministic SHA-256 hashing for Phase 5.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Standard Phrasing:

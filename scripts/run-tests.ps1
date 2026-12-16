@@ -1,7 +1,7 @@
 # PowerShell Script to Execute Platform Test Suite
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "Running Phase 0 Foundation Tests..." -ForegroundColor Cyan
+Write-Host "Running Platform Test Suite..." -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 
 # Test Backend via Python (if pytest is installed locally or inside docker)

@@ -1,6 +1,5 @@
 """Rule E tests: Exact deterministic co-observed telemetry matching.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Key Invariant:

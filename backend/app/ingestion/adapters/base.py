@@ -1,6 +1,4 @@
 """Base adapter interface for format parsers.
-
-SIH 26146 — NTRO
 """
 
 from abc import ABC, abstractmethod

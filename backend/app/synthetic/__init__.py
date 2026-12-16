@@ -1,8 +1,5 @@
 """Synthetic Dataset Engine for Bitcoin Transaction and Network Observation Traffic.
 
-SIH 26146 — AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic
-National Technical Research Organisation (NTRO)
-
 Phase 1: Deterministic, Scenario-Driven Synthetic Dataset Engine
 """
 

@@ -1,6 +1,4 @@
 """End-to-end ingestion pipeline and strict offline enforcement tests.
-
-SIH 26146 — NTRO
 """
 
 from pathlib import Path

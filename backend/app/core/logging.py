@@ -78,11 +78,11 @@ def setup_logging(log_level: str = "INFO", log_format: str = "console") -> loggi
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
     logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
-    logger = logging.getLogger("sih.platform")
+    logger = logging.getLogger("btc_intel.platform")
     logger.info("Logging initialized with level: %s (format: %s)", log_level, log_format)
     return logger
 
 
 def get_logger(name: str) -> logging.Logger:
     """Return a scoped logger for a component."""
-    return logging.getLogger(f"sih.platform.{name}")
+    return logging.getLogger(f"btc_intel.platform.{name}")

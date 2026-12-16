@@ -1,7 +1,6 @@
 /**
  * Phase 11 Investigation Workspace Types.
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  * 
  * NON-NEGOTIABLE FORENSIC AXIOMS:

@@ -1,6 +1,5 @@
 """Evidence persistence service translating Phase 2 validated canonical outputs into PostgreSQL.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Guarantees:

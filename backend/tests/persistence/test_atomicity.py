@@ -1,6 +1,5 @@
 """Tests validating transactional atomicity and anti-mutation of pre-existing evidence.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

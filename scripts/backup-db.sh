@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Automated PostgreSQL Database Backup Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
 BACKUP_DIR="backups"
 TIMESTAMP=$(date -u +"%Y%m%d_%H%M%SZ")
-BACKUP_FILE="${BACKUP_DIR}/sih_db_backup_${TIMESTAMP}.sql.gz"
-CONTAINER_NAME="${1:-sih-backend}"
-DB_CONTAINER="${2:-sih-postgres}"
+BACKUP_FILE="${BACKUP_DIR}/btc_intel_db_backup_${TIMESTAMP}.sql.gz"
+CONTAINER_NAME="${1:-btc-intel-backend}"
+DB_CONTAINER="${2:-btc-intel-postgres}"
 
 # Check for production container naming
-if docker ps --format '{{.Names}}' | grep -q "sih-prod-postgres"; then
-    DB_CONTAINER="sih-prod-postgres"
+if docker ps --format '{{.Names}}' | grep -q "btc-intel-prod-postgres"; then
+    DB_CONTAINER="btc-intel-prod-postgres"
 fi
 
 mkdir -p "${BACKUP_DIR}"
@@ -34,12 +34,12 @@ if [[ -f ".env" ]]; then
     [[ -n "${ENV_DB}" ]] && POSTGRES_DB="${ENV_DB}"
 fi
 
-DB_USER="${POSTGRES_USER:-sih_user}"
-DB_NAME="${POSTGRES_DB:-sih_intel_db}"
+DB_USER="${POSTGRES_USER:-btc_intel_user}"
+DB_NAME="${POSTGRES_DB:-btc_intel_db}"
 
 # Execute pg_dump inside container and pipe to gzip
 echo "[1/2] Dumping database '${DB_NAME}'..."
-docker exec -e PGPASSWORD="${POSTGRES_PASSWORD:-sih_secure_dev_password_2026}" \
+docker exec -e PGPASSWORD="${POSTGRES_PASSWORD:-btc_intel_dev_password_2026}" \
     "${DB_CONTAINER}" pg_dump -U "${DB_USER}" -d "${DB_NAME}" --clean --if-exists | gzip -9 > "${BACKUP_FILE}"
 
 # Generate SHA-256 checksum

@@ -1,6 +1,5 @@
 """TEST-M16, TEST-M17: Post-hoc heuristic explainability and raw empirical units tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

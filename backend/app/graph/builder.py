@@ -1,6 +1,5 @@
 """In-memory MultiDiGraph builder for Phase 5 Evidence Graph Engine.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants:

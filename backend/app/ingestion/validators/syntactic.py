@@ -1,6 +1,4 @@
 """Tier 1: Syntactic validation checking required fields and nullability per record family.
-
-SIH 26146 — NTRO
 """
 
 from typing import Any, Dict, Set

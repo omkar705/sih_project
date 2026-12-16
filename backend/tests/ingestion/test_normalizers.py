@@ -1,6 +1,4 @@
 """Tests for individual data normalizers.
-
-SIH 26146 — NTRO
 """
 
 import pytest

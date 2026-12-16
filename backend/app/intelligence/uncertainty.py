@@ -1,6 +1,5 @@
 """Analytical confidence and qualitative uncertainty evaluation for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific Invariants:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Automated PostgreSQL Database Restore Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
@@ -11,10 +11,10 @@ if [[ $# -lt 1 ]]; then
 fi
 
 BACKUP_FILE="$1"
-DB_CONTAINER="${2:-sih-postgres}"
+DB_CONTAINER="${2:-btc-intel-postgres}"
 
-if docker ps --format '{{.Names}}' | grep -q "sih-prod-postgres"; then
-    DB_CONTAINER="sih-prod-postgres"
+if docker ps --format '{{.Names}}' | grep -q "btc-intel-prod-postgres"; then
+    DB_CONTAINER="btc-intel-prod-postgres"
 fi
 
 if [[ ! -f "${BACKUP_FILE}" ]]; then
@@ -47,11 +47,11 @@ if [[ -f ".env" ]]; then
     [[ -n "${ENV_DB}" ]] && POSTGRES_DB="${ENV_DB}"
 fi
 
-DB_USER="${POSTGRES_USER:-sih_user}"
-DB_NAME="${POSTGRES_DB:-sih_intel_db}"
+DB_USER="${POSTGRES_USER:-btc_intel_user}"
+DB_NAME="${POSTGRES_DB:-btc_intel_db}"
 
 echo "[2/3] Restoring database '${DB_NAME}' from compressed dump..."
-gunzip -c "${BACKUP_FILE}" | docker exec -i -e PGPASSWORD="${POSTGRES_PASSWORD:-sih_secure_dev_password_2026}" \
+gunzip -c "${BACKUP_FILE}" | docker exec -i -e PGPASSWORD="${POSTGRES_PASSWORD:-btc_intel_dev_password_2026}" \
     "${DB_CONTAINER}" psql -U "${DB_USER}" -d "${DB_NAME}"
 
 echo "[3/3] Verifying schema migration head..."

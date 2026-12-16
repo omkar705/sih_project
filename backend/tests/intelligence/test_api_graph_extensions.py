@@ -1,6 +1,5 @@
 """FastAPI investigation endpoints tests for Phase 10 Graph Extensions.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

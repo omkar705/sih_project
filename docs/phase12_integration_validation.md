@@ -1,6 +1,5 @@
 # Phase 12 — End-to-End Integration + Scientific Validation Documentation
 
-**Project**: SIH 26146 — NTRO  
 **Platform**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Component**: Phase 12 End-to-End Pipeline Orchestration & Scientific Evaluation Harness  
 **Status**: Implemented, Verified, and Sealed  

@@ -1,7 +1,6 @@
 """Tests validating network telemetry identity derivation, multi-source deduplication,
 and safe packet bounds.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

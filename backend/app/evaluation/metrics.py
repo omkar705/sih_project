@@ -1,6 +1,5 @@
 """Mathematical and scientific evaluation metrics for Phase 12 validation harness.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 CRITICAL SCIENTIFIC PRINCIPLES:

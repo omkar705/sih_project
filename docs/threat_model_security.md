@@ -1,6 +1,5 @@
 # Threat Model & Security Posture Specification
 
-**Project**: SIH 26146 — NTRO: AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
 **System**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Target Release**: Release v1.0.0 (Phase 13 Hardened Production Release)
 

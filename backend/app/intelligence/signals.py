@@ -1,6 +1,5 @@
 """Signal extraction from Phase 4–8 analytical outputs for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

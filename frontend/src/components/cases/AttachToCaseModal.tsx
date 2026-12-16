@@ -4,7 +4,6 @@
  * Allows investigator to link graph entities or Phase 9 intelligence findings
  * to an existing active investigation case.
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  */
 

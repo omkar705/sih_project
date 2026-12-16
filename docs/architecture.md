@@ -1,9 +1,7 @@
 # Platform Architecture & Pipeline Design
 
 **Platform Identity**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
-**SIH Problem Statement**: SIH 26146 — AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
-**Stakeholder**: National Technical Research Organisation (NTRO)  
-**Current Phase**: Phase 3 — PostgreSQL Persistence Layer (COMPLETED)  
+**Version**: v1.0.0 (Phases 0–13 Complete)  
 
 ---
 
@@ -66,43 +64,39 @@ Throughout all data models, analytical routines, and user interfaces, the platfo
 +-------------------------------------------------------------------+
 |                        FRONTEND INTERFACE                         |
 |  React 18 + TypeScript + Vite + Tailwind CSS                      |
-|  - Real-time Health Diagnostics (Phase 0)                         |
-|  - [Future] Interactive Cytoscape.js Link-Analysis Graph          |
-|  - [Future] Explainable Lead Dossier & Case Management            |
+|  - Interactive Cytoscape.js Link-Analysis Graph                   |
+|  - Case Management Workspace, Notes & Evidence Attachment         |
+|  - Real-time System Health & Diagnostics                         |
 +---------------------------------+---------------------------------+
                                   |
                HTTP REST API (Host Port: 8001 / Proxy: 3001)
                                   |
 +---------------------------------v---------------------------------+
 |                        BACKEND RUNTIME                            |
-|  Python 3.12 (Docker Container: sih-backend)                      |
+|  Python 3.12 (Docker Container: btc-intel-backend)                |
 |  FastAPI Framework with Pydantic & Structured Logging             |
 |                                                                   |
-|  [Phase 0 Active]                                                 |
-|  - App Config & Strict Offline Enforcement                        |
-|  - Health & Diagnostics Probes (/api/v1/health)                   |
-|  - PostgreSQL Lifecycle & Connection Management                   |
-|  - Safe Credential-Redacting Logging & Error Handling             |
-|                                                                   |
-|  [Future Phases]                                                  |
-|  - Multi-format Ingestion: CSV, JSON, XML (Pandas, lxml)          |
+|  Core Subsystems:                                                 |
+|  - App Config, Security Headers & Strict Offline Enforcement      |
+|  - 8-Point Health & Diagnostics Probes (/api/v1/health)           |
+|  - Multi-format Ingestion: CSV, JSON, XML (defusedxml, Pandas)    |
 |  - Cross-Layer Correlation Engine (IP/Time <-> TXID/Output)       |
 |  - Graph Intelligence (NetworkX MultiDiGraph)                     |
+|  - Temporal Dynamics, Velocity & Burst Detection                  |
+|  - 47-Feature Behavioral Registry (IP, Transaction, Address)      |
 |  - AI/ML Anomaly Engine (scikit-learn Isolation Forest)           |
-|  - Entity Clustering (DBSCAN / K-Means)                           |
-|  - Offline GeoIP Mapping (MaxMind GeoLite2 MMDB)                  |
-|  - Lead Ranking, Evidence Provenance & Confidence Scoring         |
+|  - Multi-Subsystem Lead Ranking & Evidence Provenance             |
+|  - Offline GeoIP Mapping (MaxMind GeoLite2 MMDB + ISO Registry)   |
 +---------------------------------+---------------------------------+
                                   |
                SQLAlchemy Connection Pool (Host Port: 5434)
                                   |
 +---------------------------------v---------------------------------+
 |                        PERSISTENT STORAGE                         |
-|  PostgreSQL 16 (Alpine Container: sih-postgres)                   |
-|  - Persistent Named Volume: sih_pgdata                            |
-|  - [Phase 0 Active] Connectivity, Healthcheck, Init Scripts       |
-|  - [Future] Normalized Blockchain & Telemetry Schema              |
-|  - [Future] Alembic Schema Migrations                             |
+|  PostgreSQL 16 (Alpine Container: btc-intel-postgres)             |
+|  - Persistent Named Volume: btc_intel_pgdata                      |
+|  - Normalized Blockchain, Telemetry, Graph, ML & Case Schemas     |
+|  - Reversible Alembic Schema Migrations (Head: 008)               |
 +-------------------------------------------------------------------+
 ```
 
@@ -128,20 +122,24 @@ Throughout all data models, analytical routines, and user interfaces, the platfo
 
 ---
 
-## 4. Phase-by-Phase Roadmap
+## 4. Implementation Milestones
 
 | Phase | Designation | Scope / Deliverables | Status |
 | :---: | :--- | :--- | :---: |
-| **Phase 0** | **Engineering Foundation** | Project scaffolding, Docker Compose, Python 3.12, FastAPI, PostgreSQL persistence, non-conflicting ports (3001, 8001, 5434), health diagnostics, unit tests, documentation. | **COMPLETED** |
+| **Phase 0** | **Engineering Foundation** | Project scaffolding, Docker Compose, Python 3.12, FastAPI, PostgreSQL persistence, isolated ports (3001, 8001, 5434), health diagnostics, unit tests, documentation. | **COMPLETED** |
 | **Phase 1** | **Synthetic Dataset Generator** | Deterministic scenario-driven Bitcoin synthetic transaction generator (11 scenarios), isolated ground-truth benchmark labels, cryptographic audit manifest. | **COMPLETED** |
-| **Phase 2** | **Ingestion & Data Quality Pipeline** | Format-agnostic ingestion (CSV, JSON array, NDJSON, XML), authoritative safe XML parser (`defusedxml.ElementTree`), column alias mapping, record-family-aware 4-tier validation, non-destructive quarantine, two-layer provenance (deterministic record provenance vs operational manifest). | **COMPLETED** |
+| **Phase 2** | **Ingestion & Data Quality Pipeline** | Format-agnostic ingestion (CSV, JSON array, NDJSON, XML), authoritative safe XML parser (`defusedxml.ElementTree`), column alias mapping, record-family-aware 4-tier validation, non-destructive quarantine, two-layer provenance. | **COMPLETED** |
 | **Phase 3** | **Persistence & Storage** | Authoritative 12-table PostgreSQL schema, SQLAlchemy 2.0 models, reversible Alembic migration (`001_phase3_schema`), Content-Hash Decision Gate, deterministic address counting invariant, canonical JSON network fingerprinting, $M:N$ forensic provenance, `ON DELETE RESTRICT` retention. | **COMPLETED** |
-| Phase 4 | Cross-Layer Correlation | Time-windowed correlation between network observations (IP, port, timestamp) and blockchain events (TXID, inputs, outputs). | Planned |
-| Phase 5 | Graph Intelligence | NetworkX entity/transaction graph construction, degree distribution, centrality, flow analytics. | Planned |
-| Phase 6 | Feature Extraction & ML | Behavioral feature engineering, Isolation Forest anomaly detection, clustering. | Planned |
-| Phase 7 | Evidence Fusion & Leads | Scoring engine fusing graph anomalies, temporal proximity, and behavioral patterns into explainable leads with confidence intervals. | Planned |
-| Phase 8 | Investigation Frontend | React + Cytoscape.js interactive visualization, timeline analysis, lead ranking dashboard. | Planned |
-| Phase 9 | Hardening & Air-Gap Audit | End-to-end air-gapped validation on Linux, performance optimization, user guide. | Planned |
+| **Phase 4** | **Cross-Layer Correlation** | Time-windowed correlation between network observations (IP, port, timestamp) and blockchain events (TXID, inputs, outputs) with controlled non-attributive vocabulary. | **COMPLETED** |
+| **Phase 5** | **Graph Intelligence** | NetworkX `MultiDiGraph` entity/transaction graph construction, explicit `OBSERVED` vs `DERIVED` edge partitioning, canonical hashing. | **COMPLETED** |
+| **Phase 6** | **Temporal Pattern Mining** | Burst detection, velocity acceleration, co-occurrence, motif detection, and coordinated relay analysis. | **COMPLETED** |
+| **Phase 7** | **Behavioral Feature Engineering** | Closed registry of 47 entity-scoped behavioral features across IP, Transaction, and Address entities. | **COMPLETED** |
+| **Phase 8** | **ML Anomaly Detection** | Unsupervised scikit-learn Isolation Forest anomaly scoring with post-hoc heuristic feature explanations. | **COMPLETED** |
+| **Phase 9** | **Evidence Fusion & Leads** | Multi-subsystem scoring engine fusing graph, temporal, correlation, behavioral, and ML signals into ranked investigative leads. | **COMPLETED** |
+| **Phase 10** | **Investigation Graph UI** | React + Cytoscape.js interactive graph workspace, Focus Mode, bounded path finding, and timeline playback. | **COMPLETED** |
+| **Phase 11** | **Case Workspace** | Persistent case management dossiers, investigator notes, action items, frozen finding snapshots, and cross-case recurrence detection. | **COMPLETED** |
+| **Phase 12** | **Pipeline & Validation** | End-to-end 8-stage pipeline orchestrator and isolated scientific validation harness with ablation and stability benchmarks. | **COMPLETED** |
+| **Phase 13** | **Hardening & Release** | Air-gapped Linux distribution packaging, TLS reverse proxy overlay, 8-point health diagnostics, backup/restore scripts. | **COMPLETED** |
 
 ---
 

@@ -1,6 +1,4 @@
 """Intermediate raw record representation produced by format adapters.
-
-SIH 26146 — NTRO
 """
 
 from dataclasses import dataclass

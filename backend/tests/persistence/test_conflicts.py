@@ -1,6 +1,5 @@
 """Tests validating non-destructive conflict safety and content-hash comparison gates.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

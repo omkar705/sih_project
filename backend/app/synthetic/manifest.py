@@ -9,7 +9,7 @@ from app.synthetic.schemas import DatasetManifest
 
 SCIENTIFIC_DISCLAIMER = (
     "DISCLAIMER: This dataset contains purely synthetic transactions and network observations "
-    "generated for algorithmic benchmarking and validation of the SIH 26146 platform. "
+    "generated for algorithmic benchmarking and validation of the platform. "
     "Suspicious-like behavioral scenarios demonstrate the platform's ability to model and detect "
     "deliberately injected structural patterns. They do NOT represent real-world criminal activity, "
     "legal culpability, or real individuals. IP addresses reflect simulated network observation points, "

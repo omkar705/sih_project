@@ -1,6 +1,5 @@
 """Pydantic request and response schemas for Phase 6 Temporal Intelligence.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -1,6 +1,5 @@
 """Read-only API endpoints for inspecting Phase 12 Pipeline Run Manifests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

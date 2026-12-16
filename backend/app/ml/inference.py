@@ -1,6 +1,5 @@
 """Batch ML inference service, deterministic ranking, and frozen thresholding for Phase 8.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

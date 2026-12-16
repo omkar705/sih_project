@@ -61,7 +61,7 @@ frontend/dist-ssr/
 *.sqlite3
 *.db
 pgdata/
-sih_pgdata/
+btc_intel_pgdata/
 
 # Data Directories (Exclude all data contents, preserve folder structure via .gitkeep)
 data/raw/*

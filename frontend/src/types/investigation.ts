@@ -1,7 +1,6 @@
 /**
  * Typed domain interfaces for Phase 10 Investigation Graph & Intelligence UI.
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  */
 

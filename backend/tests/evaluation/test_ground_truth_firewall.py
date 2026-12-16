@@ -1,6 +1,5 @@
 """AST static analysis test strictly enforcing the ground-truth firewall.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 CRITICAL NON-NEGOTIABLE PRINCIPLE:

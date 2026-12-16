@@ -1,6 +1,5 @@
 """Deterministic serialization and hashing utilities for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

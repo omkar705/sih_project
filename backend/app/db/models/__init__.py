@@ -1,6 +1,5 @@
 """All 12 SQLAlchemy persistence models for Phase 3 PostgreSQL source of truth.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

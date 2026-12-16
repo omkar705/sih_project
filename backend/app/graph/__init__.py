@@ -1,6 +1,5 @@
 """Phase 5: Entity Resolution & Evidence Graph Engine package.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

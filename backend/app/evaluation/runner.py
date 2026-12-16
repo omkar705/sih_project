@@ -1,6 +1,5 @@
 """Scientific benchmark runner for Phase 12 validation harness.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Coordinates full post-hoc scientific evaluation against ground truth,

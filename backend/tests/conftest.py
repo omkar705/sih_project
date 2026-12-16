@@ -10,9 +10,9 @@ os.environ["DEBUG"] = "false"
 os.environ["OFFLINE_MODE_STRICT"] = "true"
 os.environ.setdefault("DB_HOST", "postgres")
 os.environ.setdefault("DB_PORT", "5432")
-os.environ.setdefault("DB_USER", "sih_user")
-os.environ.setdefault("DB_PASSWORD", "sih_secure_dev_password_2026")
-os.environ.setdefault("DB_NAME", "sih_intel_db")
+os.environ.setdefault("DB_USER", "btc_intel_user")
+os.environ.setdefault("DB_PASSWORD", "btc_intel_dev_password_2026")
+os.environ.setdefault("DB_NAME", "btc_intel_db")
 os.environ.setdefault("APP_SECRET_KEY", "test_secret_key_fixed_length_for_testing_purposes")
 
 from app.main import app

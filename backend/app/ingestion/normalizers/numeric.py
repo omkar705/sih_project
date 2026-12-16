@@ -1,6 +1,4 @@
 """Numeric and financial normalizers.
-
-SIH 26146 — NTRO
 """
 
 from decimal import Decimal, InvalidOperation

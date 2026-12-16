@@ -1,7 +1,5 @@
 """Provenance models establishing strict separation between deterministic evidence-derived
 record provenance and run-specific operational execution telemetry.
-
-SIH 26146 — NTRO
 """
 
 from typing import Dict, Optional

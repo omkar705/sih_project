@@ -1,6 +1,5 @@
 """Empirical performance and memory benchmarking utility for Phase 13 Release.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Produces strictly observed, hardware-measured metrics:

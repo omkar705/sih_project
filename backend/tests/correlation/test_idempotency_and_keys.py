@@ -1,6 +1,5 @@
 """Tests verifying deterministic SHA-256 keys and idempotent duplicate handling.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Standard Phrasing / Specification:

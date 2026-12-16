@@ -1,6 +1,5 @@
 """Mathematical unit tests for Phase 12 scientific metrics calculator.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

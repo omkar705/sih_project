@@ -1,8 +1,6 @@
 # Synthetic Dataset Specification & Methodology
 
 **Platform Identity**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
-**SIH Problem Statement**: SIH 26146 — AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
-**Stakeholder**: National Technical Research Organisation (NTRO)  
 **Document Type**: Scientific Specification & Data Dictionary (Phase 1)  
 
 ---
@@ -82,8 +80,8 @@ The engine outputs 6 CSV files and 1 audit JSON manifest under `data/generated/`
 | `last_seen` | String (ISO-8601 UTC) | Latest activity timestamp |
 | `tx_count` | Integer | Total transaction occurrences |
 
-### F. `observations.csv` (Unified Flat SIH-Compatible Schema)
-Denormalized flat observation dataset directly mapping the SIH problem statement fields: `timestamp`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `txid`, `input_addresses`, `output_addresses`, `amounts`, `total_amount`, `fee`, `script_type`, `geo_country`, `asn`, `observation_type`.
+### F. `observations.csv` (Unified Flat Observation Schema)
+Denormalized flat observation dataset joining network telemetry and blockchain transaction fields: `timestamp`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `txid`, `input_addresses`, `output_addresses`, `amounts`, `total_amount`, `fee`, `script_type`, `geo_country`, `asn`, `observation_type`.
 
 ### G. `ground_truth.csv` (Isolated Simulation Labels)
 | Field | Type | Description |

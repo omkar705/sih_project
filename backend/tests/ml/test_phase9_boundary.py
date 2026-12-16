@@ -1,6 +1,5 @@
 """TEST-M33: Strict Phase 9 boundary verification tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifies that app/ml/ contains zero implementations of future Phase 9 responsibilities:

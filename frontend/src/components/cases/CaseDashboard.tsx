@@ -5,7 +5,6 @@
  * Features metrics HUD, status/priority filtering, full-text case search,
  * and cross-case recurrence detection.
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  */
 

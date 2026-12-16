@@ -1,6 +1,5 @@
 """Dedicated tests for CRITICAL REQUIREMENT 2: Canonical Graph Serialization & SHA-256 Determinism.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Standard Phrasing:

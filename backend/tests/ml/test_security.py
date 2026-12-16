@@ -1,6 +1,5 @@
 """TEST-M08, TEST-M09, TEST-M26: Model artifact security and tamper rejection tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

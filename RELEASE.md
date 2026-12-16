@@ -1,17 +1,16 @@
 # Official Release Notes — Version 1.0.0
 
-**Project**: SIH 26146 — NTRO: AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
 **Platform**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Release Version**: `v1.0.0` (Production Freeze & Final Seal)  
 **Release Date**: September 10, 2026  
 **Final Alembic Head**: `008_phase11_case_workspace_schema`  
-**Git Working Tree**: Clean / Sealed
+**Status**: Clean / Sealed
 
 ---
 
 ## 1. Executive Summary
 
-Version 1.0.0 marks the final, fully hardened, scientifically validated release of the SIH 26146 platform. The system ingests raw Bitcoin transaction and network telemetry, executes deterministic cross-layer correlation, projects multi-modal evidence graphs, computes temporal and behavioral features, performs unsupervised machine learning anomaly detection, synthesizes prioritized investigative leads, and enables interactive graph and case management under strict air-gapped conditions.
+Version 1.0.0 marks the complete, hardened, scientifically validated release of the Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform. The system ingests raw Bitcoin transaction and network telemetry, executes deterministic cross-layer correlation, projects multi-modal evidence graphs, computes temporal and behavioral features, performs unsupervised machine learning anomaly detection, synthesizes prioritized investigative leads, and enables interactive graph and case management under strict air-gapped conditions.
 
 ---
 
@@ -41,7 +40,7 @@ Version 1.0.0 marks the final, fully hardened, scientifically validated release 
 - Sub-second cross-layer correlation linking P2P broadcast observations to confirmed blockchain transactions.
 - Multi-modal evidence graph distinguishing factual `OBSERVED` telemetry from analytical `DERIVED` links.
 - Temporal burst analysis and coordinated relay detection.
-- Phase 7 closed behavioral feature registry with 47 approved entity-scoped features (16 IP, 15 TRANSACTION, 16 ADDRESS).
+- Closed behavioral feature registry with 47 approved entity-scoped features (16 IP, 15 TRANSACTION, 16 ADDRESS).
 
 ### Phases 8–11: AI/ML, Intelligence Fusion & Case Workspace
 - Unsupervised Isolation Forest anomaly detection with post-hoc heuristic explanation using empirical feature deviation/marginal contribution; not exact tree attribution, Shapley attribution, causal attribution, or probability.
@@ -50,24 +49,20 @@ Version 1.0.0 marks the final, fully hardened, scientifically validated release 
 - Formal Case Management Workspace with audit trails, investigator notes, and evidence attachment.
 
 ### Phases 12–13: Validation Harness & Production Hardening
-- 8-stage operational pipeline orchestrator connecting Phases 2 through 9.
+- 8-stage operational pipeline orchestrator connecting ingestion through priority scoring.
 - Post-hoc scientific validation harness with strict ground-truth firewall.
 - 5-configuration ablation study evaluating benchmark ranking performance across signal family subsets.
 - Hardened Linux distribution with dual-profile orchestration (HTTP / TLS on port 8443).
 - Comprehensive 8-point health diagnostic endpoint (`/api/v1/health`).
-- Complete operator manuals, evaluator runbooks, and disaster recovery backup/restore scripts.
+- Complete operator manuals, walkthrough runbooks, and disaster recovery backup/restore scripts.
 
 ---
 
-## 4. Verification & Validation Metrics
+## 4. Verification & Validation Summary
 
-- **Backend Platform Tests**: 300 passed, 0 failed (including 4 Phase 13 hardening tests).
-- **Case Workspace Tests**: 12 passed, 0 failed.
-- **Phase 13 Hardening Tests**: 4 passed, 0 failed.
-- **Frontend Build**: 0 TypeScript errors; Vite production build succeeds cleanly.
-- **Offline Compliance**: 0 external network requests; zero CDN or remote font dependencies.
-- **Database Schema**: Frozen at `008_phase11_case_workspace_schema` (zero new migrations).
-- **DeepPrep Invariance**: `DeepPrep/` directory verified completely untouched.
+- **Automated Test Suite**: Comprehensive backend test coverage across persistence, ingestion, correlation, graph, temporal, feature, ML, intelligence, cases, evaluation, and Phase 13 hardening suites.
+- **Offline Compliance**: Zero external network requests; zero CDN or remote font dependencies.
+- **Database Schema**: Frozen at `008_phase11_case_workspace_schema`.
 
 ---
 

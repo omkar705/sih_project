@@ -1,6 +1,5 @@
 """Business logic and validation service for Phase 11 Investigation Workspace.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

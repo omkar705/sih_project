@@ -1,6 +1,4 @@
 """Tests for schema mapping and ground-truth isolation.
-
-SIH 26146 — NTRO
 """
 
 from app.ingestion.mappings.mapper import SchemaMapper

@@ -1,6 +1,6 @@
-# PowerShell Script to Stop the SIH Platform Docker Compose Stack
+# PowerShell Script to Stop the Bitcoin Investigative Intelligence Platform Docker Compose Stack
 
-Write-Host "Stopping SIH Bitcoin Intelligence Platform..." -ForegroundColor Cyan
+Write-Host "Stopping Bitcoin Investigative Intelligence Platform..." -ForegroundColor Cyan
 
 docker compose down
 

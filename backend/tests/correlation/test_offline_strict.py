@@ -1,13 +1,12 @@
 """Tests verifying strict offline execution, isolation, and absence of ground-truth simulation labels.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants:
 1. Strict Offline Execution: Zero egress to external network hosts.
 2. Scientific Isolation: Zero ground-truth simulation labels (scenario_id,
    behavioral_label, rationale) in Phase 4 models or tables.
-3. Container Isolation: DeepPrep containers and databases remain strictly untouched.
+3. Container Isolation: Correlation services operate strictly within isolated project containers and databases.
 """
 
 from inspect import getmembers

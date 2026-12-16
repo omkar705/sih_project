@@ -1,6 +1,5 @@
 """Defensive API security headers middleware for hardened offline deployments.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Header Ownership Architecture:

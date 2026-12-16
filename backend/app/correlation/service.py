@@ -1,6 +1,5 @@
 """Orchestration service for Phase 4 Cross-Layer Evidence Correlation.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Key Invariants:

@@ -1,6 +1,5 @@
 """Dedicated tests for CRITICAL REQUIREMENT 6: Source Immutability and Offline Safety.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants Enforced:

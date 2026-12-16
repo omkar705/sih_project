@@ -1,6 +1,5 @@
 # Platform Unified Architecture Reference (Phases 0–13)
 
-**Project**: SIH 26146 — NTRO: AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
 **Platform**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Target Release**: Release v1.0.0 (Production Freeze & Final Seal)
 
@@ -8,7 +7,7 @@
 
 ## 1. Architectural Mission & Core Philosophy
 
-The platform addresses the critical challenge of analyzing Bitcoin transaction traffic under strict national security constraints:
+The platform addresses the critical challenge of analyzing Bitcoin transaction traffic under strict air-gapped forensic constraints:
 - **Offline-First / Air-Gapped**: Zero cloud services, zero external APIs, zero CDN dependencies.
 - **Evidence-Centric**: Every intelligence lead traces back to immutable raw file records and SHA-256 hashes.
 - **Single Source of Truth**: PostgreSQL 16 stores all authoritative entities, correlations, graphs, signals, cases, and audit logs.

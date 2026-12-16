@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sih-bitcoin-intel-backend"
+name = "btc-intel-backend"
 version = "0.1.0"
 description = "Backend for Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform"
 readme = "README.md"

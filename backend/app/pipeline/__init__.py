@@ -1,6 +1,5 @@
 """Phase 12 Pipeline Orchestration package.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

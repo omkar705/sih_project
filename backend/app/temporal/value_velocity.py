@@ -1,6 +1,5 @@
 """Value velocity flow engine for Phase 6 Temporal Intelligence.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

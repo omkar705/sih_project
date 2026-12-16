@@ -1,6 +1,4 @@
 """Canonical field alias registry mapping external column and key variants.
-
-SIH 26146 — NTRO
 """
 
 from typing import Dict, Set

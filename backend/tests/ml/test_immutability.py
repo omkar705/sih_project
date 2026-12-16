@@ -1,6 +1,5 @@
 """TEST-M23, TEST-M24, TEST-M25: Immutability audit of Phase 0–7 source tables.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifies that ML training and inference perform:

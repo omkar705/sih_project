@@ -29,7 +29,7 @@ export const HealthStatus: React.FC = () => {
       setError(
         err.response?.data?.error?.message || 
         err.message || 
-        'Failed to connect to backend service. Ensure sih-backend is running.'
+        'Failed to connect to backend service. Ensure btc-intel-backend is running.'
       );
       setLastChecked(new Date().toLocaleTimeString());
     } finally {
@@ -69,7 +69,7 @@ export const HealthStatus: React.FC = () => {
             )}
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time diagnostics for Phase 0 engineering stack. Last probe: <span className="font-mono text-slate-300">{lastChecked || 'Pending'}</span>
+            Real-time diagnostics for the offline-first forensic intelligence stack. Last probe: <span className="font-mono text-slate-300">{lastChecked || 'Pending'}</span>
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export const HealthStatus: React.FC = () => {
             <div className="font-semibold text-rose-300 mb-0.5">Backend Diagnostic Alert</div>
             <div>{error}</div>
             <div className="mt-2 text-slate-400">
-              Ensure the backend is started with <code className="font-mono text-sky-400 bg-slate-900 px-1 py-0.5 rounded">docker compose up -d sih-backend</code> or port 8001 is reachable.
+              Ensure the backend is started with <code className="font-mono text-sky-400 bg-slate-900 px-1 py-0.5 rounded">docker compose up -d btc-intel-backend</code> or port 8001 is reachable.
             </div>
           </div>
         </div>
@@ -201,15 +201,15 @@ export const HealthStatus: React.FC = () => {
       {/* Phase 0 Engineering Foundation Readiness Checklist */}
       <div className="p-6 rounded-xl glass-card">
         <h3 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-sky-400" /> Phase 0 Foundation Verification Checklist
+          <Layers className="w-4 h-4 text-sky-400" /> System Architecture & Security Checklist
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-900/60 border border-slate-800">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slate-200">Zero Port Collisions:</span>
-              <p className="text-slate-400 mt-0.5">Frontend (3001), Backend (8001), PostgreSQL (5434). DeepPrep remains untouched.</p>
+              <span className="font-semibold text-slate-200">Isolated Service Ports:</span>
+              <p className="text-slate-400 mt-0.5">Dedicated host bindings: Frontend (3001), Backend (8001), PostgreSQL (5434).</p>
             </div>
           </div>
 
@@ -225,7 +225,7 @@ export const HealthStatus: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-slate-200">Persistent PostgreSQL Storage:</span>
-              <p className="text-slate-400 mt-0.5">Configured with Docker named volume <code className="text-sky-300 font-mono">sih_pgdata</code> for persistent state.</p>
+              <p className="text-slate-400 mt-0.5">Configured with Docker named volume <code className="text-sky-300 font-mono">btc_intel_pgdata</code> for persistent state.</p>
             </div>
           </div>
 
@@ -248,8 +248,8 @@ export const HealthStatus: React.FC = () => {
           <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-900/60 border border-slate-800">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slate-200">No Premature Phase Jumping:</span>
-              <p className="text-slate-400 mt-0.5">No fake intelligence, mock graphs, or premature ML models implemented.</p>
+              <span className="font-semibold text-slate-200">Evidence-Centric Provenance:</span>
+              <p className="text-slate-400 mt-0.5">Every lead, anomaly, and graph edge traces deterministically to immutable source hashes.</p>
             </div>
           </div>
         </div>

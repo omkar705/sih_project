@@ -1,6 +1,4 @@
 """Custom exception hierarchy for Phase 2 ingestion operations.
-
-SIH 26146 — NTRO
 """
 
 

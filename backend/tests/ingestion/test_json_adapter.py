@@ -1,6 +1,4 @@
 """Tests for JSON and NDJSON adapter.
-
-SIH 26146 — NTRO
 """
 
 import io

@@ -1,6 +1,5 @@
 """Pydantic schemas for Phase 7 Behavioral Feature Engine API and service.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

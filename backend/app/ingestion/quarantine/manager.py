@@ -1,6 +1,4 @@
 """Quarantine manager for collecting, cataloging, and exporting isolated invalid records.
-
-SIH 26146 — NTRO
 """
 
 from datetime import datetime, timezone

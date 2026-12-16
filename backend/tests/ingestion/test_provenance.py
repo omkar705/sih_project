@@ -1,6 +1,4 @@
 """Tests for provenance tracking and two-layer separation.
-
-SIH 26146 — NTRO
 """
 
 from pathlib import Path

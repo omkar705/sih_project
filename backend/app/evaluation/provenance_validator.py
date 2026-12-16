@@ -1,6 +1,5 @@
 """Deep custody chain and provenance validator for Phase 12 validation harness.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Traces complete backward custody chains from Case references through Phase 9/8/6/4/3

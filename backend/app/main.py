@@ -1,7 +1,6 @@
 """Main FastAPI application entry point.
 
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform.
-SIH 26146 — NTRO
 """
 
 from contextlib import asynccontextmanager

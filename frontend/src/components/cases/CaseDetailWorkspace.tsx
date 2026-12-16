@@ -10,7 +10,6 @@
  * - Action Tracker
  * - Activity Timeline (audit trail)
  * 
- * SIH 26146 — NTRO
  * Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
  */
 

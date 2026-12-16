@@ -1,6 +1,5 @@
 """Deterministic event identity and finding key resolution for Phase 6.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

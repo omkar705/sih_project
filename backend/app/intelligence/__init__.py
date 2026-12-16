@@ -1,6 +1,5 @@
 """Phase 9 Investigative Intelligence Layer package.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

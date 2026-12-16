@@ -1,6 +1,5 @@
 """SQLAlchemy models for confirmed Bitcoin transactions, inputs, outputs, addresses, and associations.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 NOTE: In strict compliance with scientific isolation principles, these models contain zero

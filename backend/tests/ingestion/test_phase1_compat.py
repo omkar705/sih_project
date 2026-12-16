@@ -1,6 +1,4 @@
 """Phase 1 synthetic dataset compatibility verification.
-
-SIH 26146 — NTRO
 """
 
 from pathlib import Path

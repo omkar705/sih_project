@@ -1,6 +1,5 @@
 """Canonical serialization and deterministic SHA-256 result hashing for Phase 6.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

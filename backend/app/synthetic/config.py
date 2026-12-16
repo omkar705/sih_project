@@ -41,7 +41,7 @@ class GeneratorConfig(BaseModel):
     
     # Export options
     export_normalized_csv: bool = Field(default=True, description="Export relational normalized CSV tables")
-    export_unified_csv: bool = Field(default=True, description="Export flat SIH-compatible observations.csv")
+    export_unified_csv: bool = Field(default=True, description="Export flat unified observations.csv")
     validate_output: bool = Field(default=True, description="Run validation engine on generated output")
 
     # Scenario Weights

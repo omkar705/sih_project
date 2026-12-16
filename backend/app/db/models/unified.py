@@ -1,6 +1,5 @@
 """SQLAlchemy model for denormalized unified observations.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 NOTE: In strict compliance with scientific isolation principles, these models contain zero
@@ -27,7 +26,7 @@ from app.db.base import Base
 
 
 class UnifiedObservationModel(Base):
-    """SIH 26146 denormalized flat observation joining network telemetry and Bitcoin transaction metadata."""
+    """Denormalized flat observation joining network telemetry and Bitcoin transaction metadata."""
 
     __tablename__ = "unified_observations"
 

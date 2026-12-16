@@ -1,6 +1,5 @@
 """Provenance tracking and cryptographic hashing engine.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

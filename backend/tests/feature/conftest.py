@@ -1,6 +1,5 @@
 """Test fixtures and database seeding helpers for Phase 7 Behavioral Feature Engine test suite.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

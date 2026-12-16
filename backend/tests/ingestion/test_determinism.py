@@ -1,6 +1,4 @@
 """Determinism and reproducibility verification across independent ingestion runs.
-
-SIH 26146 — NTRO
 """
 
 from pathlib import Path

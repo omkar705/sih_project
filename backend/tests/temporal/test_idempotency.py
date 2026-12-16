@@ -1,6 +1,5 @@
 """Tests for idempotency and multi-run finding retention.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 1 & 12 Invariants:

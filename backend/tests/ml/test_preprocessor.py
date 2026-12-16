@@ -1,6 +1,5 @@
 """TEST-M03, TEST-M04: Deterministic preprocessing and imputation tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

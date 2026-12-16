@@ -1,7 +1,6 @@
 """Tests validating PostgreSQL schema, all 12 tables, indexes, constraints,
 and strict omission of simulation ground-truth fields.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

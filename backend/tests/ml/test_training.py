@@ -1,6 +1,5 @@
 """TEST-M05, TEST-M07, TEST-M10, TEST-M14, TEST-M27, TEST-M29, TEST-M30: Model training tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

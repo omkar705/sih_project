@@ -1,6 +1,4 @@
 """Orchestration engine and CLI entry point for synthetic dataset generation.
-
-SIH 26146 — NTRO
 """
 
 import argparse
@@ -138,7 +136,7 @@ def generate_dataset(config: GeneratorConfig) -> Dict[str, Any]:
 
     address_records = [AddressRecord(**v) for v in address_stats.values()]
 
-    # 4. Build Unified SIH-Compatible Observation Flat Records
+    # 4. Build Unified Flat Observation Records
     tx_lookup = {tx.txid: tx for tx in all_txs}
     inputs_by_tx: Dict[str, List[str]] = {}
     for inp in all_inputs:
@@ -301,7 +299,7 @@ def main():
     )
 
     print("==================================================================")
-    print("SIH 26146: Generating Deterministic Synthetic Dataset...")
+    print("Generating Deterministic Synthetic Dataset...")
     print(f"Seed: {config.seed} | Output Dir: {config.output_dir} | Window: {config.time_window_hours}h")
     print("==================================================================")
 

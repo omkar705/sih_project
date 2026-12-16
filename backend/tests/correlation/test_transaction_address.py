@@ -1,6 +1,5 @@
 """Rule C tests: Differentiating transaction input vs output address relationships.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Key Invariants:

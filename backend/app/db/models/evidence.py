@@ -1,6 +1,5 @@
 """SQLAlchemy models for evidence files, ingestion runs, provenance, quarantine, and conflicts.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 NOTE: In strict compliance with scientific isolation principles, these models contain zero

@@ -1,6 +1,4 @@
 """Tests for quarantine manager and diagnostic export.
-
-SIH 26146 — NTRO
 """
 
 import json

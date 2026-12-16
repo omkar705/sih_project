@@ -94,7 +94,7 @@ def check_db_connection() -> Dict[str, Any]:
             "host": settings.DB_HOST,
             "port": settings.DB_PORT,
             "database": settings.DB_NAME,
-            "error": "Failed to connect to PostgreSQL. Verify Docker container 'sih-postgres' is active.",
+            "error": "Failed to connect to PostgreSQL. Verify Docker container 'btc-intel-postgres' is active.",
         }
     except (ImportError, ModuleNotFoundError) as ie:
         logger.warning("Database driver not installed (%s)", str(ie))

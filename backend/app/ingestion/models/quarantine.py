@@ -1,6 +1,4 @@
 """Quarantine data structures and error codes for isolating invalid evidence records.
-
-SIH 26146 — NTRO
 """
 
 from enum import Enum

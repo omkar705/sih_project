@@ -1,6 +1,5 @@
 # Phase 11 — Investigation Workspace & Case Intelligence Documentation
 
-**Project**: SIH 26146 — NTRO  
 **Platform**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Component**: Phase 11 Investigation Workspace & Persistent Case Intelligence  
 **Status**: Implemented & Verified  
@@ -16,7 +15,6 @@ Prior to Phase 11, the platform delivered multi-signal entity intelligence, unsu
 Phase 11 solves this without modifying or corrupting upstream analytical semantics:
 - **Upstream Phases 0–10 are SEALED and IMMUTABLE**. Phase 11 creates operational workflow records without altering any blockchain, network, graph, ML, or scoring tables.
 - **PostgreSQL remains the single source of truth**. All cases, references, notes, actions, and audit logs are persistently stored in relational tables managed via Alembic migration `008_phase11_case_workspace_schema`.
-- **DeepPrep and data engines remain completely untouched**.
 - **100% Air-Gapped and Offline**: Zero cloud APIs, telemetry, remote font fetches, or external web dependencies.
 
 ---
@@ -214,7 +212,7 @@ investigation_cases (1)
 - Performance and query hardening
 - Distribution packaging
 - Final forensic documentation and user guides
-- SIH competition demo readiness
+- End-to-end demonstration and walkthrough readiness
 - Final production verification
 
 *(Note: Future reporting/export/cryptographic signing/RBAC capabilities represent potential future extensions outside the core Phase 11–13 platform pipeline).*

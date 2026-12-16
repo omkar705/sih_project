@@ -1,6 +1,4 @@
 """Authoritative XML format adapter with strict XXE and entity expansion defense.
-
-SIH 26146 — NTRO
 """
 
 import io

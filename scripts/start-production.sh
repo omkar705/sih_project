@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Production Startup Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
@@ -37,7 +37,7 @@ fi
 mkdir -p data/raw data/processed data/generated data/models data/reference data/evaluation/manifests data/evaluation/reports
 
 echo "=================================================================="
-echo "Starting SIH Bitcoin Investigative Intelligence Platform (Production)"
+echo "Starting Bitcoin Investigative Intelligence Platform (Production)"
 echo "=================================================================="
 
 if [[ "${ENABLE_TLS}" == "true" ]]; then

@@ -1,6 +1,4 @@
 """Geographic and autonomous system normalizers using embedded offline ISO references.
-
-SIH 26146 — NTRO
 """
 
 from typing import Any

@@ -1,6 +1,5 @@
 # Phase 10 — Advanced / WOW Investigation Graph Documentation
 
-**Project**: SIH 26146 — NTRO  
 **Platform**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Component**: Phase 10 Advanced Investigation Graph & Visual Intelligence Workspace  
 **Status**: Implemented & Tested (Ready for Review)

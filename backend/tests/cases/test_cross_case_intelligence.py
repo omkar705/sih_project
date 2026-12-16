@@ -1,6 +1,5 @@
 """Test suite for Cross-Case Intelligence, Source Immutability, and Ground-Truth Firewall.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -1,6 +1,5 @@
 """TEST-M06, TEST-M12: Deterministic canonical serialization and result hashing tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

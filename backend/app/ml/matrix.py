@@ -1,6 +1,5 @@
 """Feature matrix construction and dual-domain representation for Phase 8.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

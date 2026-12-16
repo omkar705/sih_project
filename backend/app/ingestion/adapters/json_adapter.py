@@ -1,6 +1,4 @@
 """JSON and NDJSON/JSONL format adapter distinguishing line-by-line and bounded array processing.
-
-SIH 26146 — NTRO
 """
 
 import io

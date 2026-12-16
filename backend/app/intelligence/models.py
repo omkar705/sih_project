@@ -1,6 +1,5 @@
 """Domain models, enums, and dataclasses for Phase 9 Investigative Intelligence Layer.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

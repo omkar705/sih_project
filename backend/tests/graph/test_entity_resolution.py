@@ -1,6 +1,5 @@
 """Tests for Phase 5 Entity Resolution and Canonical ID derivation.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

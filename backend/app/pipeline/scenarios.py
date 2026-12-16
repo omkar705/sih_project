@@ -1,6 +1,5 @@
 """Scenario and tiered dataset generation helpers for Phase 12 pipeline integration.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

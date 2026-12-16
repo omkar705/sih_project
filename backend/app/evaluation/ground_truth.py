@@ -1,6 +1,5 @@
 """Isolated ground-truth loader for Phase 12 scientific evaluation harness.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 CRITICAL INVARIANT:

@@ -1,6 +1,5 @@
 """Strict Phase 8 boundary and ground-truth firewall verification tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifications:

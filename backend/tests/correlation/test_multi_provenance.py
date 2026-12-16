@@ -1,6 +1,5 @@
 """Tests verifying complete multi-run and multi-file provenance retention.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Requirement 1 & 10:

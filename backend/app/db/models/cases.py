@@ -1,6 +1,5 @@
 """SQLAlchemy models for Phase 11 Investigation Workspace + Case Intelligence.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Forensic Invariants:

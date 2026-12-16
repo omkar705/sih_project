@@ -1,6 +1,5 @@
 """Controlled vocabulary, semantics, and key derivation for Phase 4 Cross-Layer Correlation.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Strict Invariants & Scientific Disclaimers:

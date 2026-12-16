@@ -1,6 +1,4 @@
 """Tests for record-family-aware 4-tier validation engine.
-
-SIH 26146 — NTRO
 """
 
 from app.ingestion.models.quarantine import ErrorCode

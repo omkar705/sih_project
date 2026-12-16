@@ -1,6 +1,5 @@
 """FastAPI investigation endpoints for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Prefix: /api/v1/investigations

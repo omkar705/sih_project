@@ -1,6 +1,5 @@
 """SQLAlchemy model for Phase 5 Evidence Graph projection execution runs.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Invariant:

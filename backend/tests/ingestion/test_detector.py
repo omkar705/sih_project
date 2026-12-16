@@ -1,6 +1,4 @@
 """Tests for format detection module.
-
-SIH 26146 — NTRO
 """
 
 import io

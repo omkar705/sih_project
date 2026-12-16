@@ -1,6 +1,5 @@
 """Tests verifying parent-first persistence and orphan child record quarantine.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants:

@@ -1,6 +1,5 @@
 """End-to-end integration tests persisting all 6 approved Phase 1 synthetic datasets into PostgreSQL.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

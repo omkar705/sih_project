@@ -1,6 +1,5 @@
 """Tests for transaction velocity measurement and zero-duration handling.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 5 & 12 Invariants:

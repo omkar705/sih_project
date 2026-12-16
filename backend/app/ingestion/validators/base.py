@@ -1,6 +1,4 @@
 """Base validation contracts and context.
-
-SIH 26146 — NTRO
 """
 
 from abc import ABC, abstractmethod

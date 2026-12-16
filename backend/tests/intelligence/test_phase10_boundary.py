@@ -1,6 +1,5 @@
 """Strict boundary verification tests for Phase 10 isolation.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifies that Phase 9 backend does NOT implement Phase 10 functionality:

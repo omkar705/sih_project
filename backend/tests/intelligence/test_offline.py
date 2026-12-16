@@ -1,6 +1,5 @@
 """Strict offline and security validation tests for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Verifies that Phase 9 intelligence and API code contain zero external network

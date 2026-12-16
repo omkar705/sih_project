@@ -1,6 +1,5 @@
 """Pydantic v2 schemas for Phase 9 FastAPI Investigation endpoints.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

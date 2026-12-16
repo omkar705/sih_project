@@ -1,6 +1,5 @@
 # Platform Operations & Deployment Manual
 
-**Project**: SIH 26146 — NTRO: AI-Powered Monitoring & Analysis of Bitcoin Transaction Traffic  
 **System**: Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform  
 **Target Release**: Release v1.0.0  
 **Target Environment**: Linux x86_64 (Ubuntu 22.04/24.04 LTS, Debian 12, RHEL 9)
@@ -31,14 +30,14 @@ The platform is designed to install and operate strictly without internet connec
 ### Step 1: Transfer Release Bundle
 Transfer the release archive to the target air-gapped workstation:
 ```bash
-scp sih-platform-v1.0.0-linux-x86_64.tar.gz user@airgap-host:/opt/
+scp btc-intel-platform-v1.0.0-linux-x86_64.tar.gz user@airgap-host:/opt/
 ```
 
 ### Step 2: Extract Archive
 ```bash
 cd /opt
-tar -xzf sih-platform-v1.0.0-linux-x86_64.tar.gz
-cd sih-platform-v1.0.0
+tar -xzf btc-intel-platform-v1.0.0-linux-x86_64.tar.gz
+cd btc-intel-platform-v1.0.0
 ```
 
 ### Step 3: Verify Cryptographic Checksums
@@ -60,7 +59,7 @@ To enable the optional hardened TLS profile on port 8443:
 ```
 
 The installer will:
-1. Load pre-built Docker images (`postgres:16-alpine`, `sih-backend:1.0.0`, `sih-frontend:1.0.0`).
+1. Load pre-built Docker images (`postgres:16-alpine`, `btc-intel-backend:1.0.0`, `btc-intel-frontend:1.0.0`).
 2. Generate a secure `.env` file with cryptographically random secrets (`openssl rand -hex 32`).
 3. Set appropriate permissions (`chmod 600 .env`, `chmod -R 775 data`).
 4. Start the production containers via Docker Compose.
@@ -82,7 +81,7 @@ The installer will:
 ```bash
 ./scripts/stop-production.sh
 ```
-*Note: Persistent database storage (`sih_prod_pgdata`) is preserved across restarts.*
+*Note: Persistent database storage (`btc_intel_prod_pgdata`) is preserved across restarts.*
 
 ### Verifying System Health
 ```bash
@@ -109,13 +108,13 @@ Execute the automated backup utility:
 ```
 This produces a timestamped, gzip-compressed SQL dump in `backups/`:
 ```text
-backups/sih_db_backup_20260910_030000Z.sql.gz
-backups/sih_db_backup_20260910_030000Z.sql.gz.sha256
+backups/btc_intel_db_backup_20260910_030000Z.sql.gz
+backups/btc_intel_db_backup_20260910_030000Z.sql.gz.sha256
 ```
 
 ### Restoring from a Backup
 ```bash
-./scripts/restore-db.sh backups/sih_db_backup_YYYYMMDD_HHMMSSZ.sql.gz
+./scripts/restore-db.sh backups/btc_intel_db_backup_YYYYMMDD_HHMMSSZ.sql.gz
 ```
 The restore script:
 1. Verifies the SHA-256 checksum of the backup archive.
@@ -128,7 +127,7 @@ The restore script:
 
 ### Network Isolation
 In production mode (`docker-compose.prod.yml`):
-- PostgreSQL port 5432 is **not published** to host network interfaces. It communicates strictly within the internal Docker bridge network `sih_prod_network`.
+- PostgreSQL port 5432 is **not published** to host network interfaces. It communicates strictly within the internal Docker bridge network `btc_intel_prod_network`.
 - Backend port 8001 is kept internal to the Docker network and accessed only via the Nginx reverse proxy.
 - Frontend port 3001 is the sole HTTP ingress port.
 
@@ -177,7 +176,7 @@ The platform enforces a strict distinction between geographic enrichment modes:
 | Symptom | Probable Cause | Corrective Action |
 |---|---|---|
 | `./scripts/verify-installation.sh` reports `Backend container not running` | Docker engine not started or container failed to bootstrap | Run `docker compose -f docker-compose.prod.yml logs backend` to inspect startup errors |
-| `/api/v1/health` reports status `degraded` with migration error | Database uninitialized or migration not applied | Run `docker exec sih-prod-backend alembic current` to verify migration state |
+| `/api/v1/health` reports status `degraded` with migration error | Database uninitialized or migration not applied | Run `docker exec btc-intel-prod-backend alembic current` to verify migration state |
 | Evidence upload fails with HTTP 413 | Evidence file exceeds 100MB | Adjust `client_max_body_size` in `frontend/nginx.conf` or split evidence batch |
 | Browser shows untrusted certificate warning on port 8443 | Self-signed private CA certificate not in browser trust store | Import `certs/ca.crt` into browser Authorities store or use standard HTTP on port 3001 |
 | Container logs show permission denied writing to `data/` | Host UID differs from container `appuser` (UID 10001) | Run `chmod -R 775 data/` on host |

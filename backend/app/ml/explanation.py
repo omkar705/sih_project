@@ -1,6 +1,5 @@
 """Post-hoc heuristic explainability in raw empirical units for Phase 8.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Scientific & Forensic Invariants:

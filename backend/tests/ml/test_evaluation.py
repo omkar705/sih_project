@@ -1,6 +1,5 @@
 """TEST-M28: Synthetic benchmark evaluation tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

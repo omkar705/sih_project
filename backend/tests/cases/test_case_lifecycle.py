@@ -1,6 +1,5 @@
 """Test suite for Phase 11 Case Lifecycle and Entity References.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

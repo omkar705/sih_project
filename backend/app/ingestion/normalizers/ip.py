@@ -1,6 +1,4 @@
 """IP address normalizers for IPv4 and IPv6.
-
-SIH 26146 — NTRO
 """
 
 import ipaddress

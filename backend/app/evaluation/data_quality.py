@@ -1,6 +1,5 @@
 """12-point data quality and integrity auditor for Phase 12 validation harness.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Validates forensic and database integrity across all platform layers.

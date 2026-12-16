@@ -1,6 +1,5 @@
 """Pydantic schemas for Phase 8 AI/ML Engine API contracts.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -18,7 +18,7 @@ def test_strict_offline_network_independence(monkeypatch):
     def blocked_external_connect(self, address):
         host, port = address[0], address[1]
         # Allow internal localhost/postgres connection
-        if host in ("127.0.0.1", "localhost", "postgres", "sih-backend", "sih-frontend"):
+        if host in ("127.0.0.1", "localhost", "postgres", "btc-intel-backend", "btc-intel-frontend"):
             return original_connect(self, address)
         raise ConnectionRefusedError(f"CRITICAL GUARDRAIL: External network call to {host}:{port} strictly prohibited.")
 

@@ -1,6 +1,5 @@
 """Tests verifying strict source and analytical output immutability during Phase 9 execution.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

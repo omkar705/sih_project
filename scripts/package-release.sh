@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Linux Standalone Release Packaging Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 #
 # Strict Packaging Invariants:
 # 1. Private keys (*.key, *.pem) are NEVER packaged.
@@ -16,7 +16,7 @@ set -euo pipefail
 VERSION="1.0.0"
 ARCH="linux-x86_64"
 DIST_DIR="dist"
-STAGE_NAME="sih-platform-v${VERSION}"
+STAGE_NAME="btc-intel-platform-v${VERSION}"
 STAGE_DIR="${DIST_DIR}/${STAGE_NAME}"
 ARCHIVE_NAME="${STAGE_NAME}-${ARCH}.tar.gz"
 
@@ -80,8 +80,8 @@ cp frontend/nginx.tls.conf "${STAGE_DIR}/frontend/"
 if [[ "${EXPORT_IMAGES}" == "true" ]]; then
     echo "[5/6] Exporting local Docker images to archive..."
     docker save postgres:16-alpine -o "${STAGE_DIR}/images/postgres-16-alpine.tar" || true
-    docker save sih-backend:1.0.0 -o "${STAGE_DIR}/images/sih-backend-1.0.0.tar" || true
-    docker save sih-frontend:1.0.0 -o "${STAGE_DIR}/images/sih-frontend-1.0.0.tar" || true
+    docker save btc-intel-backend:1.0.0 -o "${STAGE_DIR}/images/btc-intel-backend-1.0.0.tar" || true
+    docker save btc-intel-frontend:1.0.0 -o "${STAGE_DIR}/images/btc-intel-frontend-1.0.0.tar" || true
     echo "[+] Exported Docker images."
 else
     echo "[5/6] Skipping image export (pass --export-images to export local images to .tar archives)."

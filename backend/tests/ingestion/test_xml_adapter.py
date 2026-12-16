@@ -1,6 +1,4 @@
 """Authoritative XML adapter and security verification tests.
-
-SIH 26146 — NTRO
 """
 
 import io

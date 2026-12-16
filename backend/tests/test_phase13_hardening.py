@@ -1,6 +1,5 @@
 """Tests for Phase 13 Hardened Release: Security headers, 8-point health diagnostics, and offline GeoIP.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -1,6 +1,4 @@
 """Tier 3: Semantic validation enforcing business logic, non-negativity, and value conservation.
-
-SIH 26146 — NTRO
 """
 
 from datetime import datetime, timezone, timedelta

@@ -1,6 +1,4 @@
 """Tests for CSV format adapter.
-
-SIH 26146 — NTRO
 """
 
 import io

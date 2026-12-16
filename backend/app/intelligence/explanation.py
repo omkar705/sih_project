@@ -1,6 +1,5 @@
 """Math-grounded 7-point investigative explanation generation for Phase 9.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Forensic Invariants:

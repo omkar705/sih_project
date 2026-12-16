@@ -1,6 +1,5 @@
 """Dedicated tests for CRITICAL REQUIREMENT 1: NETWORK_UNIFIED_MATCH semantics and observation traceability.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants Enforced:

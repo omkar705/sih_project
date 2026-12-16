@@ -1,39 +1,38 @@
 # ==============================================================================
 # Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 # Docker Compose Orchestration (Phase 0 Foundation)
-# SIH 26146 — NTRO
 # ==============================================================================
 
-name: sih-platform
+name: btc-intel-platform
 
 services:
   # Persistent PostgreSQL Database Service
   postgres:
-    container_name: sih-postgres
+    container_name: btc-intel-postgres
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-sih_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sih_secure_dev_password_2026}
-      POSTGRES_DB: ${POSTGRES_DB:-sih_intel_db}
+      POSTGRES_USER: ${POSTGRES_USER:-btc_intel_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-btc_intel_dev_password_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-btc_intel_db}
     ports:
-      # Host port 5434 maps to container 5432 (Avoids collisions with 5432 and DeepPrep 5433)
+      # Host port 5434 maps to container 5432
       - "${HOST_DB_PORT:-5434}:5432"
     volumes:
-      - sih_pgdata:/var/lib/postgresql/data
+      - btc_intel_pgdata:/var/lib/postgresql/data
       - ./database/scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sih_user} -d ${POSTGRES_DB:-sih_intel_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-btc_intel_user} -d ${POSTGRES_DB:-btc_intel_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
       start_period: 5s
     networks:
-      - sih-network
+      - btc-intel-network
 
   # Authoritative Python 3.12 Backend API Service
   backend:
-    container_name: sih-backend
+    container_name: btc-intel-backend
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -45,19 +44,19 @@ services:
       APP_PORT: 8001
       API_V1_PREFIX: /api/v1
       DEBUG: ${DEBUG:-true}
-      APP_SECRET_KEY: ${APP_SECRET_KEY:-sih_dev_secret_key_8f3d6c9a2e1b4f7a0d5c8e2b6a9d1e4f}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-btc_intel_dev_secret_key_8f3d6c9a2e1b4f7a0d5c8e2b6a9d1e4f}
       ALLOWED_ORIGINS: http://localhost:3001,http://127.0.0.1:3001
       OFFLINE_MODE_STRICT: ${OFFLINE_MODE_STRICT:-true}
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:-sih_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-sih_secure_dev_password_2026}
-      DB_NAME: ${POSTGRES_DB:-sih_intel_db}
+      DB_USER: ${POSTGRES_USER:-btc_intel_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-btc_intel_dev_password_2026}
+      DB_NAME: ${POSTGRES_DB:-btc_intel_db}
       GEOIP_DATABASE_PATH: data/reference/GeoLite2-City.mmdb
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-console}
     ports:
-      # Host port 8001 maps to container 8001 (Avoids DeepPrep 8000)
+      # Host port 8001 maps to container 8001
       - "${HOST_BACKEND_PORT:-8001}:8001"
     volumes:
       - ./data:/app/data
@@ -71,30 +70,30 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - sih-network
+      - btc-intel-network
 
   # React + TypeScript + Vite Frontend Console
   frontend:
-    container_name: sih-frontend
+    container_name: btc-intel-frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      # Host port 3001 maps to container 3001 (Avoids DeepPrep 3000)
+      # Host port 3001 maps to container 3001
       - "${HOST_FRONTEND_PORT:-3001}:3001"
     depends_on:
       - backend
     networks:
-      - sih-network
+      - btc-intel-network
 
 volumes:
   # Isolated named volume for PostgreSQL data persistence
-  sih_pgdata:
-    name: sih_pgdata
+  btc_intel_pgdata:
+    name: btc_intel_pgdata
 
 networks:
   # Isolated bridge network for internal communication
-  sih-network:
-    name: sih-network
+  btc-intel-network:
+    name: btc-intel-network
     driver: bridge

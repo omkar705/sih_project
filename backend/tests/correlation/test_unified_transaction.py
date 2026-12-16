@@ -1,6 +1,5 @@
 """Rule B tests: Correlating unified telemetry observations with confirmed transactions.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

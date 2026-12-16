@@ -1,6 +1,5 @@
 """Tests validating Alembic migration reversibility and determinism.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

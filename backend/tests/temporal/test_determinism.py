@@ -1,6 +1,5 @@
 """Tests for deterministic finding keys and canonical temporal result hashing.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 2, 9 & 12 Invariants:

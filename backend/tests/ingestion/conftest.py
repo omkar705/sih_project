@@ -1,6 +1,4 @@
 """Pytest fixtures for Phase 2 ingestion pipeline tests.
-
-SIH 26146 — NTRO
 """
 
 import pytest

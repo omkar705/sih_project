@@ -1,6 +1,5 @@
 """Tests for empty database behavior and boundary conditions in Phase 6.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

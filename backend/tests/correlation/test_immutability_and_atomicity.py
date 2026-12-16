@@ -1,6 +1,5 @@
 """Tests verifying source evidence immutability and dual-transaction failure atomicity.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants:

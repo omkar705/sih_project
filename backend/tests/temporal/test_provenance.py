@@ -1,6 +1,5 @@
 """Tests for precise, path-specific provenance traceability.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 3 & 12 Invariants:

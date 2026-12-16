@@ -1,6 +1,5 @@
 """Model artifact security, hashing, and offline filesystem management for Phase 8.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Security Invariants:

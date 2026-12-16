@@ -1,6 +1,5 @@
 """Deterministic sequential pipeline orchestrator for Phase 12.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Coordinates Stages 1 to 8:

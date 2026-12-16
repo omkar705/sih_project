@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Installation & Pre-Flight System Verification Script
-# SIH 26146 — NTRO | Release v1.0.0
+# Bitcoin Investigative Intelligence Platform | Release v1.0.0
 # ==============================================================================
 set -euo pipefail
 
@@ -19,7 +19,7 @@ done
 
 echo "=================================================================="
 echo "Starting System Verification & Health Inspection"
-echo "SIH 26146 — NTRO Platform Release v1.0.0"
+echo "Bitcoin Investigative Intelligence Platform v1.0.0"
 echo "=================================================================="
 
 FAILED=0
@@ -46,12 +46,12 @@ fi
 # 2. Check Running Containers
 echo -n "[3/6] Checking container status... "
 RUNNING_CONTAINERS=$(docker ps --format '{{.Names}}')
-TARGET_BACKEND="sih-backend"
-if echo "${RUNNING_CONTAINERS}" | grep -q "sih-prod-backend"; then
-    TARGET_BACKEND="sih-prod-backend"
+TARGET_BACKEND="btc-intel-backend"
+if echo "${RUNNING_CONTAINERS}" | grep -q "btc-intel-prod-backend"; then
+    TARGET_BACKEND="btc-intel-prod-backend"
 fi
 
-if echo "${RUNNING_CONTAINERS}" | grep -qE "sih-(prod-)?backend"; then
+if echo "${RUNNING_CONTAINERS}" | grep -qE "btc-intel-(prod-)?backend"; then
     echo "OK (Backend container running: ${TARGET_BACKEND})"
 else
     echo "FAILED (Backend container not running)"

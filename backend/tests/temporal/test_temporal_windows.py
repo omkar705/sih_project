@@ -1,6 +1,5 @@
 """Tests for time window boundary behavior and inclusive time filtering.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Correction 5 & 12 Invariants:

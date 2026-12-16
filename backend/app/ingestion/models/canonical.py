@@ -1,6 +1,5 @@
 """Canonical internal data models for validated Bitcoin transaction and network telemetry observations.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 NOTE: In accordance with scientific isolation principles, these canonical analytical models

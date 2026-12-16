@@ -1,6 +1,5 @@
 """Test fixtures and database seeding helpers for Phase 6 Temporal Intelligence test suite.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

@@ -1,6 +1,5 @@
 """Deterministic entity identity resolution and canonical ID generation for Phase 5.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 
 Critical Invariants:

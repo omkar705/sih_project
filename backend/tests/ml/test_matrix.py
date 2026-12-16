@@ -1,6 +1,5 @@
 """TEST-M01, TEST-M02, TEST-M04, TEST-M05, TEST-M31: Feature matrix construction tests.
 
-SIH 26146 — NTRO
 Offline-First Evidence-Centric Bitcoin Investigative Intelligence Platform
 """
 

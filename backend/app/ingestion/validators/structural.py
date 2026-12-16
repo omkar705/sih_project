@@ -1,6 +1,4 @@
 """Tier 2: Structural validation checking data formatting, regex patterns, and domain constraints.
-
-SIH 26146 — NTRO
 """
 
 import ipaddress
